@@ -150,10 +150,14 @@ export interface StoreOrder {
   createdAt: string;
 }
 
+export type CurrencyCode = 'EUR' | 'USD' | 'LYD' | 'AED' | 'SAR';
+
 export interface StoreSettings {
   brandLatinName: string; // Always preserved as LA DOLCE MAISON
   whatsappNumber: string;
+  currency: CurrencyCode;
   currencySymbol: string;
+  rates: Record<CurrencyCode, number>;
   whatsappGreetingEn: string;
   whatsappGreetingAr: string;
   dbConnectionMode: 'local_sandbox' | 'supabase_ready' | 'postgresql_api';

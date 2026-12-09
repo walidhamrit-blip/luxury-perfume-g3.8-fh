@@ -16,7 +16,7 @@ export const DiscoveryModal: React.FC<DiscoveryModalProps> = ({
   onClose,
   onAddToCart,
 }) => {
-  const { language, musks, settings } = useStore();
+  const { language, musks, formatPrice } = useStore();
   if (!isOpen) return null;
 
   const handleAdd = () => {
@@ -121,7 +121,7 @@ export const DiscoveryModal: React.FC<DiscoveryModalProps> = ({
               <div className="flex items-center justify-between">
                 <div>
                   <div className="font-cinzel text-3xl font-bold text-gold-emboss">
-                    {COLLECTOR_CAROUSEL_SET.price} {settings.currencySymbol}
+                    {formatPrice(COLLECTOR_CAROUSEL_SET.price)}
                   </div>
                   <div className="text-[10px] text-champagne/60 font-cinzel uppercase">
                     {language === 'ar' ? COLLECTOR_CAROUSEL_SET.volumeAr : COLLECTOR_CAROUSEL_SET.volume}

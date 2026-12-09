@@ -3,6 +3,7 @@ import { Sparkles, X, ArrowRight, RotateCcw, ShoppingBag, Eye } from 'lucide-rea
 import { MuskFragrance } from '../types';
 import { MUSK_COLLECTION } from '../data/perfumes';
 import { luxuryAudio } from '../services/audio';
+import { useStore } from '../context/StoreContext';
 
 interface FragranceQuizProps {
   isOpen: boolean;
@@ -112,6 +113,7 @@ export const FragranceQuiz: React.FC<FragranceQuizProps> = ({
   onSelectResult,
   onAddToCart,
 }) => {
+  const { formatPrice } = useStore();
   const [currentStep, setCurrentStep] = useState(0);
   const [selectedAnswers, setSelectedAnswers] = useState<string[]>([]);
   const [resultMusk, setResultMusk] = useState<MuskFragrance | null>(null);
@@ -240,7 +242,7 @@ export const FragranceQuiz: React.FC<FragranceQuizProps> = ({
                 className="px-8 py-3 rounded-full bg-gradient-to-r from-gold via-gold-light to-gold text-burgundy-950 font-cinzel text-xs font-bold uppercase tracking-widest hover:scale-105 transition-transform flex items-center gap-2 shadow-lg shadow-gold/20"
               >
                 <ShoppingBag className="w-4 h-4" />
-                <span>Commander cette Essence — {resultMusk.price} €</span>
+                <span>Acquire This Essence — {formatPrice(resultMusk.price)}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>

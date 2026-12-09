@@ -18,7 +18,7 @@ import {
   Layers,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { BeautyCategorySlug, CollectionItem, MuskFragrance } from '../types';
+import { BeautyCategorySlug, CollectionItem, CurrencyCode, MuskFragrance } from '../types';
 import { ASSETS } from '../data/perfumes';
 import { luxuryAudio } from '../services/audio';
 
@@ -859,16 +859,42 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({ isOpen
                         Devise Affichée (Currency)
                       </label>
                       <select
-                        value={settings.currencySymbol}
-                        onChange={(e) => updateSettings({ currencySymbol: e.target.value })}
+                        value={settings.currency}
+                        onChange={(e) => updateSettings({ currency: e.target.value as CurrencyCode })}
                         className="w-full bg-burgundy-950 border border-gold/40 rounded-xl px-4 py-2.5 text-xs text-white"
                       >
-                        <option value="€">Euro (€)</option>
-                        <option value="$">US Dollar ($)</option>
-                        <option value="LYD">Dinar Libyen (LYD / د.ل)</option>
-                        <option value="AED">Dirham (AED / د.إ)</option>
-                        <option value="SAR">Riyal (SAR / ر.س)</option>
+                        <option value="EUR">Euro (EUR — Base 1.0)</option>
+                        <option value="USD">US Dollar (USD)</option>
+                        <option value="LYD">Dinar Libyen (LYD)</option>
+                        <option value="AED">Dirham (AED)</option>
+                        <option value="SAR">Riyal (SAR)</option>
                       </select>
+                    </div>
+                  </div>
+
+                  {/* Editable Exchange Rates */}
+                  <div>
+                    <label className="text-[10px] font-cinzel uppercase text-gold block mb-1.5 font-bold">
+                      Taux de Change (par rapport à 1 EUR de base)
+                    </label>
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                      {(['EUR', 'USD', 'LYD', 'AED', 'SAR'] as CurrencyCode[]).map((code) => (
+                        <div key={code} className="bg-burgundy-950 border border-gold/25 rounded-xl p-2">
+                          <span className="text-[10px] font-cinzel text-gold block">{code}</span>
+                          <input
+                            type="number"
+                            step="0.01"
+                            disabled={code === 'EUR'}
+                            value={settings.rates[code]}
+                            onChange={(e) =>
+                              updateSettings({
+                                rates: { ...settings.rates, [code]: Number(e.target.value) || 1 },
+                              })
+                            }
+                            className="w-full bg-transparent text-xs text-white font-bold focus:outline-none disabled:opacity-50"
+                          />
+                        </div>
+                      ))}
                     </div>
                   </div>
 

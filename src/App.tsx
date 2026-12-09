@@ -42,7 +42,7 @@ const AdminRouteView = React.lazy(() => import('./components/AdminRouteView'));
 import { WhatsAppProductButton } from './components/WhatsAppProductButton';
 
 const BoutiqueShell: React.FC = () => {
-  const { language, musks, settings } = useStore();
+  const { language, musks, formatPrice } = useStore();
 
   // Global App States
   const [portalUnlocked, setPortalUnlocked] = useState<boolean>(false);
@@ -307,7 +307,7 @@ const BoutiqueShell: React.FC = () => {
                 <div className="flex flex-wrap items-center gap-3">
                   <div>
                     <div className="text-3xl sm:text-4xl font-cinzel font-bold text-gold-emboss">
-                      {selectedMusk.price} {settings.currencySymbol}
+                      {formatPrice(selectedMusk.price)}
                     </div>
                     <span className="text-[11px] text-champagne/60 tracking-wider uppercase font-light">
                       {heroDisp.volume}
@@ -442,8 +442,8 @@ const BoutiqueShell: React.FC = () => {
                 >
                   <span>
                     {language === 'ar'
-                      ? `استكشف الصندوق — ${COLLECTOR_CAROUSEL_SET.price} ${settings.currencySymbol}`
-                      : `Explore Set — ${COLLECTOR_CAROUSEL_SET.price} ${settings.currencySymbol}`}
+                      ? `استكشف الصندوق — ${formatPrice(COLLECTOR_CAROUSEL_SET.price)}`
+                      : `Explore Set — ${formatPrice(COLLECTOR_CAROUSEL_SET.price)}`}
                   </span>
                   <Eye className="w-3.5 h-3.5" />
                 </button>
@@ -615,7 +615,7 @@ const BoutiqueShell: React.FC = () => {
                   <div className="flex items-center gap-6">
                     <div>
                       <div className="text-3xl sm:text-4xl font-cinzel font-bold text-gold-emboss">
-                        {COLLECTOR_CAROUSEL_SET.price} {settings.currencySymbol}
+                        {formatPrice(COLLECTOR_CAROUSEL_SET.price)}
                       </div>
                       <span className="text-[11px] text-champagne/60 tracking-wider uppercase font-light">
                         VIP Insured Delivery

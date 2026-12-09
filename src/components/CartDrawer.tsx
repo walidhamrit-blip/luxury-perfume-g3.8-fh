@@ -19,7 +19,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   onRemoveItem,
   onClearCart,
 }) => {
-  const { language, musks, settings, addOrder, buildCartWhatsAppUrl } = useStore();
+  const { language, musks, settings, formatPrice, addOrder, buildCartWhatsAppUrl } = useStore();
   const [selectedSamples, setSelectedSamples] = useState<string[]>(['grenade', 'tahara']);
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
@@ -209,7 +209,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                               </div>
                             )}
                             <div className="text-xs text-gold-emboss font-semibold">
-                              {item.price} {settings.currencySymbol}{' '}
+                              {formatPrice(item.price)}{' '}
                               <span className="text-[10px] text-champagne/50">({item.volume})</span>
                             </div>
                             {item.engraving && (
@@ -313,7 +313,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               <div className="flex justify-between text-white font-cinzel text-sm font-bold">
                 <span>{language === 'ar' ? 'الإجمالي الكلي' : 'Total'}</span>
                 <span className="text-gold-emboss text-lg">
-                  {totalAmount} {settings.currencySymbol}
+                  {formatPrice(totalAmount)}
                 </span>
               </div>
 

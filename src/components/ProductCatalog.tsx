@@ -21,7 +21,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
   onOpenEngravingModal,
   onQuickView,
 }) => {
-  const { language, musks, collections, settings } = useStore();
+  const { language, musks, collections, formatPrice } = useStore();
   const [activeCategory, setActiveCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc'>('featured');
@@ -340,7 +340,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                   <div className="flex items-center justify-between gap-2">
                     <div>
                       <div className="font-cinzel text-lg font-bold text-gold-emboss">
-                        {item.price} {settings.currencySymbol}
+                        {formatPrice(item.price)}
                       </div>
                       <div className="text-[9px] text-champagne/55 uppercase truncate max-w-[130px]">
                         {disp.volume}
@@ -460,7 +460,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                   <div className="flex items-center justify-between gap-2">
                     <div>
                       <div className="font-cinzel text-lg font-bold text-gold-emboss">
-                        {musk.price} {settings.currencySymbol}
+                        {formatPrice(musk.price)}
                       </div>
                       <div className="text-[9px] text-champagne/50 uppercase">100 ml EDP</div>
                     </div>

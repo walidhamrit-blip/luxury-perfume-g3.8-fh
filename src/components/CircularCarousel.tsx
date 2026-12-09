@@ -22,7 +22,7 @@ export const CircularCarousel: React.FC<CircularCarouselProps> = ({
   onOpenDiscoveryModal,
   onOpenEngravingModal,
 }) => {
-  const { language, musks, settings } = useStore();
+  const { language, musks, formatPrice } = useStore();
   const [rotationAngle, setRotationAngle] = useState(0);
   const [radius, setRadius] = useState<number>(195);
 
@@ -199,7 +199,7 @@ export const CircularCarousel: React.FC<CircularCarouselProps> = ({
                   {currentMusk.nameEn}
                 </div>
                 <div className="text-gold-emboss font-cinzel font-bold text-base sm:text-lg mt-1">
-                  {currentMusk.price} {settings.currencySymbol}
+                  {formatPrice(currentMusk.price)}
                 </div>
 
                 <button
@@ -299,7 +299,7 @@ export const CircularCarousel: React.FC<CircularCarouselProps> = ({
                 <div className="flex flex-wrap items-center gap-3">
                   <div className="flex-1">
                     <div className="font-cinzel text-2xl font-bold text-gold-emboss">
-                      {currentMusk.price} {settings.currencySymbol}
+                      {formatPrice(currentMusk.price)}
                     </div>
                     <div className="text-[10px] text-champagne/50 uppercase tracking-widest">
                       {disp.concentration}

@@ -22,7 +22,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
   onAddToCart,
   onOpenEngravingModal,
 }) => {
-  const { language, settings } = useStore();
+  const { language, formatPrice } = useStore();
 
   if (!isOpen || !item) return null;
 
@@ -150,7 +150,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
               <div className="flex items-center justify-between">
                 <div>
                   <div className="font-cinzel text-2xl font-bold text-gold-emboss">
-                    {item.price} {settings.currencySymbol}
+                    {formatPrice(item.price)}
                   </div>
                   <div className="text-[10px] text-champagne/60 uppercase">
                     {muskDisp ? muskDisp.volume : collDisp?.volume}

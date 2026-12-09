@@ -14,7 +14,7 @@ import {
 import { ASSETS } from '../data/perfumes';
 import { luxuryAudio } from '../services/audio';
 import { useStore } from '../context/StoreContext';
-import { LanguageMode } from '../types';
+import { LanguageMode, CurrencyCode } from '../types';
 
 interface NavbarProps {
   cartCount: number;
@@ -37,11 +37,15 @@ export const Navbar: React.FC<NavbarProps> = ({
   soundEnabled,
   onToggleSound,
 }) => {
-  const { language, setLanguage } = useStore();
+  const { language, setLanguage, settings, setCurrency } = useStore();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [langDropdownOpen, setLangDropdownOpen] = useState(false);
+  const [currencyDropdownOpen, setCurrencyDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const currencyRef = useRef<HTMLDivElement>(null);
+
+  const currencies: CurrencyCode[] = ['EUR', 'USD', 'LYD', 'AED', 'SAR'];
 
   useEffect(() => {
     const handleScroll = () => {
@@ -55,6 +59,9 @@ export const Navbar: React.FC<NavbarProps> = ({
     const handleClickOutside = (e: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
         setLangDropdownOpen(false);
+      }
+      if (currencyRef.current && !currencyRef.current.contains(e.target as Node)) {
+        setCurrencyDropdownOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -231,8 +238,44 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
         </nav>
 
-        {/* Right Action Icons: Language Switcher, Admin Panel, Quiz, Sound, Cart */}
+        {/* Right Action Icons: Currency, Language Switcher, Quiz, Sound, Cart */}
         <div className="flex items-center gap-2 sm:gap-2.5">
+          {/* CURRENCY SELECTOR */}
+          <div className="relative hidden sm:block" ref={currencyRef}>
+            <button
+              type="button"
+              onClick={() => setCurrencyDropdownOpen(!currencyDropdownOpen)}
+              className="px-2.5 py-2 rounded-full glass-panel border border-gold/35 hover:border-gold text-gold text-[10px] font-cinzel font-bold tracking-wider transition-all"
+            >
+              {settings.currency}
+            </button>
+            {currencyDropdownOpen && (
+              <div
+                dir="ltr"
+                className="absolute right-0 mt-2 w-28 rounded-xl bg-[#160309]/98 backdrop-blur-2xl border border-gold/50 shadow-2xl p-1.5 z-50 space-y-1"
+              >
+                {currencies.map((code) => (
+                  <button
+                    key={code}
+                    type="button"
+                    onClick={() => {
+                      luxuryAudio.playChime(1.1);
+                      setCurrency(code);
+                      setCurrencyDropdownOpen(false);
+                    }}
+                    className={`w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-cinzel flex items-center justify-between ${
+                      settings.currency === code
+                        ? 'bg-gold/25 text-gold font-bold'
+                        : 'text-champagne/80 hover:bg-white/5'
+                    }`}
+                  >
+                    <span>{code}</span>
+                    {settings.currency === code && <Check className="w-3 h-3 text-gold" />}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
           
           {/* 3-MODE LANGUAGE SELECTOR (Bilingual Prestige / English / Arabic) */}
           <div className="relative" ref={dropdownRef}>
@@ -350,6 +393,29 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* Mobile Menu Drawer */}
       {mobileMenuOpen && (
         <div className="xl:hidden glass-panel-glow border-t border-gold/25 px-6 py-5 mt-2 space-y-3">
+          {/* Quick Currency Switcher on Mobile */}
+          <div className="pb-3 border-b border-gold/20">
+            <div className="text-[10px] font-cinzel uppercase tracking-widest text-gold mb-2">
+              Currency / العملة
+            </div>
+            <div className="grid grid-cols-5 gap-1.5" dir="ltr">
+              {currencies.map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => setCurrency(code)}
+                  className={`py-1.5 rounded-lg text-[10px] font-cinzel font-bold border text-center transition-all ${
+                    settings.currency === code
+                      ? 'bg-gold text-burgundy-950 border-gold'
+                      : 'glass-panel text-champagne/80 border-gold/25'
+                  }`}
+                >
+                  {code}
+                </button>
+              ))}
+            </div>
+          </div>
+
           {/* Quick Language Switcher Pills on Mobile */}
           <div className="pb-3 border-b border-gold/20">
             <div className="text-[10px] font-cinzel uppercase tracking-widest text-gold mb-2">

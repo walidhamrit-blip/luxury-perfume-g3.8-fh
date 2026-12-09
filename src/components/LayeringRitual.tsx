@@ -16,7 +16,7 @@ export const LayeringRitual: React.FC<LayeringRitualProps> = ({
   onSelectMusk,
   onAddToCart,
 }) => {
-  const { language, musks, settings } = useStore();
+  const { language, musks, formatPrice } = useStore();
   const defaultCompanion =
     musks.find((m) => m.id === currentMusk.pairingWith) || musks[0];
   const [secondaryMusk, setSecondaryMusk] = useState<MuskFragrance>(defaultCompanion);
@@ -161,14 +161,16 @@ export const LayeringRitual: React.FC<LayeringRitualProps> = ({
               <div>
                 <div className="flex items-center gap-2 justify-center">
                   <span className="text-xs text-champagne/50 line-through">
-                    {currentMusk.price + secondaryMusk.price} {settings.currencySymbol}
+                    {formatPrice(currentMusk.price + secondaryMusk.price)}
                   </span>
                   <span className="font-cinzel text-2xl font-bold text-gold-emboss">
-                    {duoPrice} {settings.currencySymbol}
+                    {formatPrice(duoPrice)}
                   </span>
                 </div>
                 <div className="text-[10px] font-cinzel text-gold-light uppercase tracking-widest">
-                  {language === 'ar' ? 'خصم الثنائي الملكي (-30)' : 'Imperial Duo Privilege (-30)'}
+                  {language === 'ar'
+                    ? `خصم الثنائي الملكي (${formatPrice(30)} موفرة)`
+                    : `Imperial Duo Privilege (Save ${formatPrice(30)})`}
                 </div>
               </div>
 
