@@ -38,15 +38,17 @@ import { FragranceQuiz } from './components/FragranceQuiz';
 import { DiscoveryModal } from './components/DiscoveryModal';
 import { QuickViewModal } from './components/QuickViewModal';
 import { PrivateConciergeModal } from './components/PrivateConciergeModal';
-const AdminRouteView = React.lazy(() => import('./components/AdminRouteView'));
 import { WhatsAppProductButton } from './components/WhatsAppProductButton';
 
+const AdminRouteView = React.lazy(() => import('./components/AdminRouteView'));
+
+const CART_STORAGE_KEY = 'ldm_cart_items_v1';
 const PORTAL_SESSION_KEY = 'ldm_portal_unlocked_v1';
 
 const BoutiqueShell: React.FC = () => {
   const { language, musks, formatPrice } = useStore();
 
-  // Global App States — portal persisted in sessionStorage
+  // Portal state persisted in sessionStorage so reloading does not replay intro unnecessarily
   const [portalUnlocked, setPortalUnlocked] = useState<boolean>(() => {
     try {
       return sessionStorage.getItem(PORTAL_SESSION_KEY) === '1';
@@ -54,14 +56,37 @@ const BoutiqueShell: React.FC = () => {
       return false;
     }
   });
+
   const [selectedMuskId, setSelectedMuskId] = useState<string>(musks[0]?.id || 'grenade');
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
 
   const selectedMusk = musks.find((m) => m.id === selectedMuskId) || musks[0];
   const heroDisp = getMuskDisplay(selectedMusk, language);
 
-  // Cart & Drawers
-  const [cart, setCart] = useState<CartItem[]>([]);
+  // Persistent Cart in localStorage (with try/catch & validation)
+  const [cart, setCart] = useState<CartItem[]>(() => {
+    try {
+      const saved = localStorage.getItem(CART_STORAGE_KEY);
+      if (!saved) return [];
+      const parsed = JSON.parse(saved);
+      if (!Array.isArray(parsed)) return [];
+      return parsed.map((entry: CartItem) => ({
+        ...entry,
+        quantity: typeof entry.quantity === 'number' && entry.quantity > 0 ? entry.quantity : 1,
+      }));
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+    } catch {
+      // ignore quota/private mode errors
+    }
+  }, [cart]);
+
   const [isCartOpen, setIsCartOpen] = useState<boolean>(false);
 
   // Modals
@@ -75,7 +100,6 @@ const BoutiqueShell: React.FC = () => {
     typeof window !== 'undefined' &&
     (window.location.pathname === '/admin' || window.location.pathname.startsWith('/admin/'));
 
-  // Toggle Sound State
   const handleToggleSound = () => {
     const newState = !soundEnabled;
     setSoundEnabled(newState);
@@ -106,6 +130,7 @@ const BoutiqueShell: React.FC = () => {
     const isMusk = isMuskFragrance(item);
 
     setCart((prev) => {
+      // Merge identical line (same product + same engraving + same ribbon)
       const existingIndex = prev.findIndex(
         (line) =>
           line.id === item.id &&
@@ -204,6 +229,11 @@ const BoutiqueShell: React.FC = () => {
     );
   }
 
+  const totalCartUnits = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const heroSoldOut = (selectedMusk.stock ?? 20) <= 0;
+  const heroStockLimit = !heroSoldOut && getCartQtyForId(selectedMusk.id) >= (selectedMusk.stock ?? 20);
+  const collectorSoldOut = COLLECTOR_CAROUSEL_SET.stock <= 0;
+
   const beautyDepartments = [
     {
       titleEn: 'Couture Makeup',
@@ -235,18 +265,10 @@ const BoutiqueShell: React.FC = () => {
     },
   ];
 
-  const totalCartUnits = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const heroSoldOut = (selectedMusk.stock ?? 20) <= 0;
-  const heroStockLimit = !heroSoldOut && getCartQtyForId(selectedMusk.id) >= (selectedMusk.stock ?? 20);
-  const collectorSoldOut = COLLECTOR_CAROUSEL_SET.stock <= 0;
-
   return (
     <div className="relative min-h-screen text-[#ece3ce] selection:bg-[#d4af37] selection:text-[#0e0205] overflow-x-hidden">
-      
-      {/* 60 FPS Golden Dust Floating Specks */}
       <GoldenDustCanvas />
 
-      {/* 1. CINEMATIC OPENING EXPERIENCE (THE KEYHOLE PORTAL) */}
       {!portalUnlocked && (
         <KeyholePortal
           onUnlock={handleUnlockPortal}
@@ -255,7 +277,6 @@ const BoutiqueShell: React.FC = () => {
         />
       )}
 
-      {/* 2. STICKY HAUTE PARFUMERIE & BOUTIQUE NAVIGATION */}
       <Navbar
         cartCount={totalCartUnits}
         onOpenCart={() => setIsCartOpen(true)}
@@ -268,35 +289,36 @@ const BoutiqueShell: React.FC = () => {
       />
 
       <main>
-        {/* ============================================================ */}
-        {/* 3. HERO CINÉMATOGRAPHIQUE & SPECTRE DES 12 MUSCS IBRAQ */}
-        {/* ============================================================ */}
+        {/* HERO SECTION */}
         <section
           id="musk-zodiac"
           className="relative pt-10 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden min-h-[88vh] flex items-center"
         >
-          {/* Dynamic background color glow synced with the selected fragrance */}
           <div
             className="absolute -top-36 left-1/2 -translate-x-1/2 w-[850px] h-[850px] rounded-full blur-[160px] pointer-events-none transition-all duration-1000 opacity-40"
             style={{ backgroundColor: selectedMusk.colorHex }}
           />
 
           <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center relative z-20">
-            
-            {/* Left Column: Preserved Latin Brand Badge + Dual/EN/AR Titles & Actions */}
             <div className="lg:col-span-5 space-y-5">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-panel border border-gold/30 text-gold text-xs uppercase tracking-[0.22em] font-cinzel" dir="ltr">
+              <div
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-panel border border-gold/30 text-gold text-xs uppercase tracking-[0.22em] font-cinzel"
+                dir="ltr"
+              >
                 <Sparkles className="w-3.5 h-3.5 text-gold-light" />
                 <span>
-                  LA DOLCE MAISON • N° {musks.findIndex((m) => m.id === selectedMusk.id) + 1} / {musks.length}
+                  LA DOLCE MAISON • N° {musks.findIndex((m) => m.id === selectedMusk.id) + 1} /{' '}
+                  {musks.length}
                 </span>
               </div>
 
               <div>
-                {/* In Bilingual & EN: Latin Majesty Title in 1st rank, Arabic clarity right beneath */}
                 {language === 'ar' ? (
                   <>
-                    <div className="font-cinzel text-xs tracking-[0.25em] text-gold/80 uppercase mb-1" dir="ltr">
+                    <div
+                      className="font-cinzel text-xs tracking-[0.25em] text-gold/80 uppercase mb-1"
+                      dir="ltr"
+                    >
                       {selectedMusk.nameEn}
                     </div>
                     <h2 className="font-arabic-ui text-4xl sm:text-5xl font-bold text-white mb-2 leading-tight">
@@ -316,7 +338,6 @@ const BoutiqueShell: React.FC = () => {
                     </p>
                   </>
                 ) : (
-                  /* BILINGUAL PRESTIGE DESIGN: Latin 1st rank + Arabic 2nd rank */
                   <>
                     <h2 className="font-cinzel text-4xl sm:text-5xl font-bold tracking-tight text-white mb-1.5 leading-tight">
                       {selectedMusk.nameEn}
@@ -349,15 +370,12 @@ const BoutiqueShell: React.FC = () => {
                 )}
               </div>
 
-              {/* Olfactory Snapshot Badges */}
               <div className="grid grid-cols-3 gap-2.5 pt-1">
                 <div className="glass-panel p-2.5 rounded-2xl border border-gold/20 text-center">
                   <div className="text-[10px] uppercase font-cinzel text-gold tracking-wider mb-0.5">
                     {language === 'ar' ? 'العائلة' : 'Family'}
                   </div>
-                  <div className="text-xs text-white font-medium truncate">
-                    {heroDisp.family}
-                  </div>
+                  <div className="text-xs text-white font-medium truncate">{heroDisp.family}</div>
                 </div>
                 <div className="glass-panel p-2.5 rounded-2xl border border-gold/20 text-center">
                   <div className="text-[10px] uppercase font-cinzel text-gold tracking-wider mb-0.5">
@@ -375,7 +393,6 @@ const BoutiqueShell: React.FC = () => {
                 </div>
               </div>
 
-              {/* Price, Add to Bag, Engraving & Direct WhatsApp */}
               <div className="pt-3 space-y-3">
                 <div className="flex flex-wrap items-center gap-3">
                   <div>
@@ -396,38 +413,28 @@ const BoutiqueShell: React.FC = () => {
                     <ShoppingBag className="w-4 h-4" />
                     <span>
                       {heroSoldOut
-                        ? language === 'ar'
-                          ? 'نفدت الكمية'
-                          : 'Sold Out'
+                        ? t(language, 'Sold Out', 'نفدت الكمية')
                         : heroStockLimit
-                        ? language === 'ar'
-                          ? 'الحد الأقصى'
-                          : 'Max Stock'
-                        : language === 'ar'
-                        ? 'أضف إلى الحقيبة'
-                        : language === 'en'
-                        ? 'Acquire Flacon'
-                        : 'Acquire • أضف للحقيبة'}
+                        ? t(language, 'Max Stock', 'الحد الأقصى')
+                        : t(language, 'Acquire Flacon', 'أضف إلى الحقيبة', 'Acquire • أضف للحقيبة')}
                     </span>
                   </button>
 
                   <button
                     type="button"
                     disabled={heroSoldOut}
+                    onClick={() => setEngravingMusk(selectedMusk)}
                     aria-label={t(
                       language,
                       'Customize with 24K gold engraving',
                       'تخصيص الزجاجة بالنقش الذهبي عيار ٢٤'
                     )}
-                    onClick={() => setEngravingMusk(selectedMusk)}
                     className="p-3.5 rounded-full glass-panel-glow border border-gold/40 text-gold hover:border-gold hover:text-white transition-all shadow-md disabled:opacity-40 disabled:pointer-events-none"
-                    title="24K Gold Engraving"
                   >
                     <Feather className="w-4 h-4" />
                   </button>
                 </div>
 
-                {/* Hero WhatsApp Instant Order */}
                 <WhatsAppProductButton
                   productName={selectedMusk.nameEn}
                   arabicName={selectedMusk.arabicName}
@@ -440,25 +447,29 @@ const BoutiqueShell: React.FC = () => {
               </div>
             </div>
 
-            {/* Center Column: Flacon on Florentine Marble Pedestal */}
+            {/* Center Column */}
             <div className="lg:col-span-4 flex flex-col items-center justify-center relative select-none">
               <PerfumeBottleVisual musk={selectedMusk} isHero={true} />
 
               <div className="w-60 h-8 bg-gradient-to-r from-gold/20 via-gold/55 to-gold/20 rounded-full blur-[2px] border-t border-gold/70 mt-[-15px] shadow-[0_20px_35px_rgba(0,0,0,0.9)]" />
-              <div className="text-[11px] font-cinzel uppercase text-gold/80 tracking-[0.25em] mt-3 flex items-center gap-2" dir="ltr">
+              <div
+                className="text-[11px] font-cinzel uppercase text-gold/80 tracking-[0.25em] mt-3 flex items-center gap-2"
+                dir="ltr"
+              >
                 <span className="w-6 h-[1px] bg-gold/40" />
                 <span>LA DOLCE MAISON • IBRAQ</span>
                 <span className="w-6 h-[1px] bg-gold/40" />
               </div>
             </div>
 
-            {/* Right Column: Palette of 12 Swatches & Discovery Set Teaser */}
+            {/* Right Column */}
             <div className="lg:col-span-3 space-y-5">
               <div className="flex items-center justify-between border-b border-gold/20 pb-3">
                 <h3 className="font-cinzel text-xs uppercase tracking-[0.18em] text-gold font-bold">
                   {language === 'ar' ? 'ألوان المسك الـ ١٢' : '12 Musk Shades'}
                 </h3>
                 <button
+                  type="button"
                   onClick={() => setIsDiscoveryModalOpen(true)}
                   className="text-[10px] font-cinzel text-champagne/70 hover:text-gold uppercase tracking-wider flex items-center gap-1"
                 >
@@ -467,7 +478,6 @@ const BoutiqueShell: React.FC = () => {
                 </button>
               </div>
 
-              {/* 4x3 Interactive Palette Swatches */}
               <div className="grid grid-cols-4 gap-2.5">
                 {musks.map((musk, index) => {
                   const isCurrent = musk.id === selectedMusk.id;
@@ -504,7 +514,6 @@ const BoutiqueShell: React.FC = () => {
                 })}
               </div>
 
-              {/* Coffret Cercle Céleste Preview Card */}
               <div className="glass-panel-glow p-4 rounded-2xl border border-gold/30 mt-4 relative overflow-hidden">
                 <div className="flex items-center gap-3">
                   <div className="w-14 h-14 rounded-full overflow-hidden border border-gold/50 flex-shrink-0 bg-burgundy-950">
@@ -534,6 +543,7 @@ const BoutiqueShell: React.FC = () => {
                   </div>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setIsDiscoveryModalOpen(true)}
                   className="mt-3 w-full py-2 bg-gold/20 hover:bg-gold/30 border border-gold/50 text-gold text-xs font-cinzel uppercase tracking-widest rounded-xl transition-colors flex items-center justify-center gap-1.5"
                 >
@@ -545,20 +555,19 @@ const BoutiqueShell: React.FC = () => {
                   <Eye className="w-3.5 h-3.5" />
                 </button>
               </div>
-
             </div>
-
           </div>
         </section>
 
-        {/* ============================================================ */}
-        {/* 3B. NEW LUXURY BEAUTY & PERFUMERY DEPARTMENTS SHOWCASE STRIP */}
-        {/* ============================================================ */}
+        {/* LUXURY BEAUTY & PERFUMERY DEPARTMENTS STRIP */}
         <section className="py-16 border-t border-gold/20 bg-black/35 relative z-20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
               <div>
-                <span className="font-cinzel text-xs uppercase tracking-[0.22em] text-gold block mb-1" dir="ltr">
+                <span
+                  className="font-cinzel text-xs uppercase tracking-[0.22em] text-gold block mb-1"
+                  dir="ltr"
+                >
                   LA DOLCE MAISON — HAUTE BEAUTÉ & PARFUMERIE
                 </span>
                 <h2 className="font-cinzel text-2xl sm:text-3xl font-bold text-white">
@@ -617,9 +626,7 @@ const BoutiqueShell: React.FC = () => {
           </div>
         </section>
 
-        {/* ============================================================ */}
-        {/* 4. COMPLETE BOUTIQUE CATALOG (MOVED HIGH FOR IMMEDIATE SHOPPING) */}
-        {/* ============================================================ */}
+        {/* COMPLETE BOUTIQUE CATALOG */}
         <ProductCatalog
           onSelectMusk={(musk) => setSelectedMuskId(musk.id)}
           onAddToCart={(item) => handleAddToCart(item)}
@@ -628,9 +635,7 @@ const BoutiqueShell: React.FC = () => {
           getCartQtyForId={getCartQtyForId}
         />
 
-        {/* ============================================================ */}
-        {/* 5. CARROUSEL CIRCULAIRE INTERACTIF DES 12 MUSCS (ASTROLABE) */}
-        {/* ============================================================ */}
+        {/* CIRCULAR CAROUSEL */}
         <CircularCarousel
           selectedMusk={selectedMusk}
           onSelectMusk={(musk) => setSelectedMuskId(musk.id)}
@@ -639,13 +644,10 @@ const BoutiqueShell: React.FC = () => {
           onOpenEngravingModal={(musk) => setEngravingMusk(musk)}
         />
 
-        {/* ============================================================ */}
-        {/* 6. LE PLATEAU ROYAL : ZOOM SUR LE COFFRET 12 ESSENCES */}
-        {/* ============================================================ */}
+        {/* COLLECTOR COFFRET SECTION */}
         <section id="discovery-set" className="py-24 bg-burgundy-texture border-b border-gold/20 relative">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-              
               <div className="lg:col-span-6 flex justify-center">
                 <div
                   className="relative group cursor-pointer"
@@ -669,13 +671,16 @@ const BoutiqueShell: React.FC = () => {
                   </div>
                   <div className="absolute bottom-4 right-4 bg-burgundy-950/90 border border-gold px-4 py-2 rounded-full font-cinzel text-xs text-gold uppercase tracking-widest shadow-xl flex items-center gap-2">
                     <Sparkles className="w-3.5 h-3.5 text-gold-light" />
-                    <span>Signature Collector</span>
+                    <span>{t(language, 'Signature Collector', 'إصدار المقتنين')}</span>
                   </div>
                 </div>
               </div>
 
               <div className="lg:col-span-6 space-y-5">
-                <div className="inline-flex items-center gap-2 text-xs font-cinzel uppercase text-gold tracking-[0.22em]" dir="ltr">
+                <div
+                  className="inline-flex items-center gap-2 text-xs font-cinzel uppercase text-gold tracking-[0.22em]"
+                  dir="ltr"
+                >
                   <Crown className="w-4 h-4 text-gold-light" />
                   <span>LA DOLCE MAISON — NUMBERED COLLECTOR</span>
                 </div>
@@ -724,7 +729,7 @@ const BoutiqueShell: React.FC = () => {
                         {formatPrice(COLLECTOR_CAROUSEL_SET.price)}
                       </div>
                       <span className="text-[11px] text-champagne/60 tracking-wider uppercase font-light">
-                        VIP Insured Delivery
+                        {t(language, 'VIP Insured Delivery', 'توصيل ملكي مؤمّن')}
                       </span>
                     </div>
                     <button
@@ -739,12 +744,8 @@ const BoutiqueShell: React.FC = () => {
                       <ShoppingBag className="w-4 h-4" />
                       <span>
                         {collectorSoldOut
-                          ? language === 'ar'
-                            ? 'نفدت الكمية'
-                            : 'Sold Out'
-                          : language === 'ar'
-                          ? 'اطلب الصندوق'
-                          : 'Order Coffret'}
+                          ? t(language, 'Sold Out', 'نفدت الكمية')
+                          : t(language, 'Order Coffret', 'اطلب الصندوق')}
                       </span>
                     </button>
                   </div>
@@ -760,32 +761,22 @@ const BoutiqueShell: React.FC = () => {
                   />
                 </div>
               </div>
-
             </div>
           </div>
         </section>
 
-        {/* ============================================================ */}
-        {/* 7. PYRAMIDE OLFACTIVE INTERACTIVE */}
-        {/* ============================================================ */}
         <OlfactoryPyramid musk={selectedMusk} />
 
-        {/* ============================================================ */}
-        {/* 8. LE RITUEL DE LAYERING IMPÉRIAL */}
-        {/* ============================================================ */}
         <LayeringRitual
           currentMusk={selectedMusk}
           onSelectMusk={(musk) => setSelectedMuskId(musk.id)}
           onAddToCart={(musk) => handleAddToCart(musk)}
         />
 
-        {/* ============================================================ */}
-        {/* 9. L'HISTOIRE DU SANCTUAIRE : LE TROU DE SERRURE EN BRONZE */}
-        {/* ============================================================ */}
+        {/* HERITAGE SECTION */}
         <section className="py-24 relative overflow-hidden bg-burgundy-texture border-t border-gold/20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-              
               <div className="lg:col-span-5 flex justify-center">
                 <div className="relative group">
                   <div className="absolute -inset-4 bg-gold/20 rounded-3xl blur-xl" />
@@ -809,7 +800,10 @@ const BoutiqueShell: React.FC = () => {
               </div>
 
               <div className="lg:col-span-7 space-y-5">
-                <div className="inline-flex items-center gap-2 text-xs font-cinzel uppercase text-gold tracking-widest font-bold" dir="ltr">
+                <div
+                  className="inline-flex items-center gap-2 text-xs font-cinzel uppercase text-gold tracking-widest font-bold"
+                  dir="ltr"
+                >
                   <Key className="w-4 h-4" />
                   <span>LA DOLCE MAISON — HERITAGE SINCE 1888</span>
                 </div>
@@ -831,6 +825,7 @@ const BoutiqueShell: React.FC = () => {
 
                 <div className="pt-2">
                   <button
+                    type="button"
                     onClick={() => setIsConciergeOpen(true)}
                     className="px-6 py-3 rounded-full border border-gold text-gold hover:bg-gold hover:text-burgundy-950 transition-all font-cinzel text-xs uppercase tracking-widest inline-flex items-center gap-2"
                   >
@@ -843,18 +838,14 @@ const BoutiqueShell: React.FC = () => {
                   </button>
                 </div>
               </div>
-
             </div>
           </div>
         </section>
       </main>
 
-      {/* 10. PIED DE PAGE IMPÉRIAL */}
       <Footer />
 
-      {/* ============================================================ */}
-      {/* 11. MODALS, CART & FULL STORE ADMIN SUITE */}
-      {/* ============================================================ */}
+      {/* MODALS & PERSISTENT CART DRAWER */}
       <CartDrawer
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
@@ -904,7 +895,6 @@ const BoutiqueShell: React.FC = () => {
         isOpen={isConciergeOpen}
         onClose={() => setIsConciergeOpen(false)}
       />
-
     </div>
   );
 };
