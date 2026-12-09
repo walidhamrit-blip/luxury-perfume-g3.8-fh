@@ -1,5 +1,7 @@
 import React from 'react';
 import { MuskFragrance } from '../types';
+import { useStore } from '../context/StoreContext';
+import { tAlt } from '../utils/i18n';
 
 interface PerfumeBottleVisualProps {
   musk: MuskFragrance;
@@ -14,6 +16,7 @@ export const PerfumeBottleVisual: React.FC<PerfumeBottleVisualProps> = ({
   engravingText = '',
   forceSvgRender = false,
 }) => {
+  const { language } = useStore();
   // If custom photo is available and SVG is not forced, display photo with luxury light refractions
   if (musk.isCustomImage && musk.image && !forceSvgRender) {
     return (
@@ -35,7 +38,16 @@ export const PerfumeBottleVisual: React.FC<PerfumeBottleVisualProps> = ({
         <div className="relative z-10 flex items-center justify-center">
           <img
             src={musk.image}
-            alt={musk.name}
+            alt={tAlt(
+              language,
+              `${musk.nameEn} — LA DOLCE MAISON`,
+              `${musk.arabicName} — LA DOLCE MAISON`
+            )}
+            width={640}
+            height={960}
+            loading={isHero ? undefined : 'lazy'}
+            decoding="async"
+            fetchPriority={isHero ? 'high' : undefined}
             className={`object-contain drop-shadow-[0_25px_35px_rgba(0,0,0,0.9)] transition-transform duration-700 ease-out group-hover:scale-105 ${
               isHero ? 'max-h-[380px] sm:max-h-[440px] md:max-h-[480px]' : 'max-h-[220px]'
             }`}

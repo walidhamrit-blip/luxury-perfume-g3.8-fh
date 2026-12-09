@@ -19,8 +19,18 @@
 
   --font-cinzel: "Cinzel", serif;
   --font-cormorant: "Cormorant Garamond", serif;
-  --font-amiri: "Amiri", serif;
-  --font-sans: "Montserrat", sans-serif;
+  --font-amiri: "Cairo", serif;
+  --font-cairo: "Cairo", sans-serif;
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Arabic & RTL Typography Harmony */
+[dir="rtl"] {
+  font-family: 'Cairo', sans-serif;
+}
+
+.font-arabic-ui {
+  font-family: 'Cairo', sans-serif;
 }
 
 /* Background Atmosphere */
@@ -28,7 +38,7 @@ body {
   background-color: #120206;
   color: #f7f1e5;
   overflow-x: hidden;
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
   background-image: 
     radial-gradient(circle at 50% 15%, rgba(104, 24, 47, 0.35) 0%, transparent 60%),
     radial-gradient(circle at 10% 75%, rgba(52, 10, 22, 0.45) 0%, transparent 55%),
@@ -161,3 +171,30 @@ body {
 .animate-light-beams {
   animation: lightBeams 2.5s ease-in-out infinite;
 }
+
+/* Reduced Motion Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .animate-spin-slow,
+  .animate-pulse-glow,
+  .animate-float,
+  .animate-light-beams,
+  .animate-pulse,
+  .animate-bounce,
+  .animate-ping {
+    animation: none !important;
+  }
+
+  .golden-dust-canvas {
+    display: none !important;
+  }
+}
+
