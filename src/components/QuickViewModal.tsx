@@ -64,6 +64,10 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
                 <img
                   src={collItem?.image}
                   alt={collDisp?.primaryTitle}
+                  width={1408}
+                  height={768}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover"
                 />
               </div>

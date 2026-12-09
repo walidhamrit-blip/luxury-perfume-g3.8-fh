@@ -1,12 +1,12 @@
 import { MuskFragrance, CollectionItem, CollectorCarouselSet } from '../types';
 
 export const ASSETS = {
-  logoFull: "/images/logo_crest.png",
-  keyholeShield: "/images/keyhole_portal.png",
-  bottleRed: "/images/ibraq_grenade.png",
-  bottleBlue: "/images/ibraq_power.png",
-  carousel: "/images/ibraq_carousel.png",
-  artMaison: "/images/haute_art_maison.png",
+  logoFull: "/images/logo_crest.webp",
+  keyholeShield: "/images/keyhole_portal.webp",
+  bottleRed: "/images/ibraq_grenade.webp",
+  bottleBlue: "/images/ibraq_power.webp",
+  carousel: "/images/ibraq_carousel.webp",
+  artMaison: "/images/haute_art_maison.webp",
   makeupLuxe: "/images/cat_makeup_luxe.jpg",
   eyeshadowPalette: "/images/cat_eyeshadow_palette.jpg",
   skincareSerum: "/images/cat_skincare_serum.jpg",

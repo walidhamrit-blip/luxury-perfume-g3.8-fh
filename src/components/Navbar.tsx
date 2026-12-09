@@ -119,6 +119,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             <img
               src={ASSETS.logoFull}
               alt="La Dolce Maison"
+              width={400}
+              height={400}
+              decoding="async"
+              fetchPriority="high"
               className="h-11 sm:h-13 w-auto object-contain drop-shadow-[0_2px_15px_rgba(212,175,55,0.45)] transition-transform duration-500 group-hover:scale-105"
             />
           </div>

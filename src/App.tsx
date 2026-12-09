@@ -38,7 +38,9 @@ import { FragranceQuiz } from './components/FragranceQuiz';
 import { DiscoveryModal } from './components/DiscoveryModal';
 import { QuickViewModal } from './components/QuickViewModal';
 import { PrivateConciergeModal } from './components/PrivateConciergeModal';
-import { AdminDashboardModal } from './components/AdminDashboardModal';
+const AdminDashboardModal = React.lazy(() =>
+  import('./components/AdminDashboardModal').then((m) => ({ default: m.AdminDashboardModal }))
+);
 import { WhatsAppProductButton } from './components/WhatsAppProductButton';
 
 const BoutiqueShell: React.FC = () => {
@@ -408,6 +410,10 @@ const BoutiqueShell: React.FC = () => {
                     <img
                       src={ASSETS.carousel}
                       alt="Coffret 12 Muscs"
+                      width={800}
+                      height={800}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover animate-spin-slow"
                     />
                   </div>
@@ -476,6 +482,10 @@ const BoutiqueShell: React.FC = () => {
                   <img
                     src={dept.img}
                     alt={dept.titleEn}
+                    width={1408}
+                    height={768}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#0e0205] via-[#0e0205]/45 to-transparent" />
@@ -536,6 +546,10 @@ const BoutiqueShell: React.FC = () => {
                     <img
                       src={ASSETS.carousel}
                       alt="Celestial IBRAQ 12 Coffret"
+                      width={800}
+                      height={800}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-contain rounded-full group-hover:rotate-6 transition-transform duration-1000"
                     />
                   </div>
@@ -651,6 +665,10 @@ const BoutiqueShell: React.FC = () => {
                     <img
                       src={ASSETS.keyholeShield}
                       alt="La Dolce Maison Keyhole Crest"
+                      width={1050}
+                      height={700}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-burgundy-950 via-transparent to-transparent opacity-60" />
@@ -752,10 +770,14 @@ const BoutiqueShell: React.FC = () => {
         onClose={() => setIsConciergeOpen(false)}
       />
 
-      <AdminDashboardModal
-        isOpen={isAdminOpen}
-        onClose={() => setIsAdminOpen(false)}
-      />
+      {isAdminOpen && (
+        <React.Suspense fallback={null}>
+          <AdminDashboardModal
+            isOpen={isAdminOpen}
+            onClose={() => setIsAdminOpen(false)}
+          />
+        </React.Suspense>
+      )}
 
     </div>
   );

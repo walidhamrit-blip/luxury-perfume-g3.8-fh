@@ -641,6 +641,10 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({ isOpen
                         <img
                           src={item.image}
                           alt={item.nameEn}
+                          width={112}
+                          height={112}
+                          loading="lazy"
+                          decoding="async"
                           className="w-14 h-14 rounded-xl object-cover border border-gold/35 flex-shrink-0"
                         />
                         <div>

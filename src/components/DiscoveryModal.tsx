@@ -45,6 +45,10 @@ export const DiscoveryModal: React.FC<DiscoveryModalProps> = ({
               <img
                 src={COLLECTOR_CAROUSEL_SET.image}
                 alt="Celestial IBRAQ Circle"
+                width={800}
+                height={800}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-contain rounded-full animate-spin-slow group-hover:[animation-play-state:paused]"
               />
             </div>

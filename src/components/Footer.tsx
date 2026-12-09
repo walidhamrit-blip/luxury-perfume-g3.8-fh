@@ -83,6 +83,10 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin }) => {
               <img
                 src={ASSETS.logoFull}
                 alt="La Dolce Maison"
+                width={400}
+                height={400}
+                loading="lazy"
+                decoding="async"
                 className="h-14 w-auto object-contain drop-shadow-[0_2px_15px_rgba(212,175,55,0.4)]"
               />
               <span className="font-cinzel text-sm tracking-[0.2em] text-gold-emboss font-bold uppercase">

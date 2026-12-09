@@ -268,6 +268,10 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                     <img
                       src={item.image || COLLECTOR_CAROUSEL_SET.image}
                       alt={disp.primaryTitle}
+                      width={1408}
+                      height={768}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-burgundy-950/70 via-transparent to-transparent opacity-70 group-hover:opacity-40 transition-opacity" />

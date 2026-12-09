@@ -36,6 +36,11 @@ export const PerfumeBottleVisual: React.FC<PerfumeBottleVisualProps> = ({
           <img
             src={musk.image}
             alt={musk.name}
+            width={640}
+            height={960}
+            loading={isHero ? undefined : 'lazy'}
+            decoding="async"
+            fetchPriority={isHero ? 'high' : undefined}
             className={`object-contain drop-shadow-[0_25px_35px_rgba(0,0,0,0.9)] transition-transform duration-700 ease-out group-hover:scale-105 ${
               isHero ? 'max-h-[380px] sm:max-h-[440px] md:max-h-[480px]' : 'max-h-[220px]'
             }`}

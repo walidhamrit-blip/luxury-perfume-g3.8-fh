@@ -81,6 +81,10 @@ export const KeyholePortal: React.FC<KeyholePortalProps> = ({
           <img
             src={ASSETS.logoFull}
             alt="La Dolce Maison"
+            width={400}
+            height={400}
+            decoding="async"
+            fetchPriority="high"
             className="h-14 sm:h-16 w-auto object-contain drop-shadow-[0_4px_20px_rgba(212,175,55,0.45)] animate-float"
           />
         </div>
@@ -99,6 +103,10 @@ export const KeyholePortal: React.FC<KeyholePortalProps> = ({
             <img
               src={ASSETS.keyholeShield}
               alt="La Dolce Maison Keyhole"
+              width={1050}
+              height={700}
+              decoding="async"
+              fetchPriority="high"
               className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-burgundy-950 via-transparent to-burgundy-950/40 opacity-70" />

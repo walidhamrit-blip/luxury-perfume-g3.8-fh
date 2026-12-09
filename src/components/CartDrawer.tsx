@@ -186,6 +186,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                               <img
                                 src={item.image}
                                 alt={item.name}
+                                width={120}
+                                height={140}
+                                loading="lazy"
+                                decoding="async"
                                 className="w-full h-full object-cover rounded"
                               />
                             ) : item.colorHex ? (
