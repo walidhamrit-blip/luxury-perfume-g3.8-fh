@@ -10,8 +10,10 @@ import {
   Eye,
 } from 'lucide-react';
 import { MuskFragrance, CollectionItem, CartItem } from './types';
-import { MUSK_COLLECTION, ASSETS, COLLECTOR_CAROUSEL_SET } from './data/perfumes';
+import { ASSETS, COLLECTOR_CAROUSEL_SET } from './data/perfumes';
 import { luxuryAudio } from './services/audio';
+import { StoreProvider, useStore } from './context/StoreContext';
+import { getMuskDisplay } from './utils/i18n';
 
 // Modular Components
 import { GoldenDustCanvas } from './components/GoldenDustCanvas';
@@ -29,12 +31,19 @@ import { FragranceQuiz } from './components/FragranceQuiz';
 import { DiscoveryModal } from './components/DiscoveryModal';
 import { QuickViewModal } from './components/QuickViewModal';
 import { PrivateConciergeModal } from './components/PrivateConciergeModal';
+import { AdminDashboardModal } from './components/AdminDashboardModal';
+import { WhatsAppProductButton } from './components/WhatsAppProductButton';
 
-export const App: React.FC = () => {
+const BoutiqueShell: React.FC = () => {
+  const { language, musks, settings } = useStore();
+
   // Global App States
   const [portalUnlocked, setPortalUnlocked] = useState<boolean>(false);
-  const [selectedMusk, setSelectedMusk] = useState<MuskFragrance>(MUSK_COLLECTION[0]);
+  const [selectedMuskId, setSelectedMuskId] = useState<string>(musks[0]?.id || 'grenade');
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
+
+  const selectedMusk = musks.find((m) => m.id === selectedMuskId) || musks[0];
+  const heroDisp = getMuskDisplay(selectedMusk, language);
 
   // Cart & Drawers
   const [cart, setCart] = useState<CartItem[]>([]);
@@ -46,6 +55,7 @@ export const App: React.FC = () => {
   const [isDiscoveryModalOpen, setIsDiscoveryModalOpen] = useState<boolean>(false);
   const [quickViewItem, setQuickViewItem] = useState<MuskFragrance | CollectionItem | null>(null);
   const [isConciergeOpen, setIsConciergeOpen] = useState<boolean>(false);
+  const [isAdminOpen, setIsAdminOpen] = useState<boolean>(false);
 
   // Toggle Sound State
   const handleToggleSound = () => {
@@ -65,18 +75,19 @@ export const App: React.FC = () => {
   ) => {
     luxuryAudio.playSpray();
 
-    const isCollector = 'id' in item && item.id === COLLECTOR_CAROUSEL_SET.id;
-    const isMusk = 'arabicName' in item;
+    const isCollector = item.id === COLLECTOR_CAROUSEL_SET.id;
+    const isMusk = 'topNotes' in item;
 
     const newItem: CartItem = {
       cartId: Date.now() + Math.random(),
       id: item.id,
       name: item.name,
+      nameEn: 'nameEn' in item ? item.nameEn : item.name,
       price: item.price,
       volume: item.volume,
       image: 'image' in item && item.image ? item.image : undefined,
       colorHex: isMusk ? (item as MuskFragrance).colorHex : undefined,
-      arabicName: isMusk ? (item as MuskFragrance).arabicName : undefined,
+      arabicName: 'arabicName' in item ? item.arabicName : undefined,
       engraving: engravingText,
       ribbonColor: ribbonColor,
       isCollectorSet: isCollector,
@@ -94,7 +105,6 @@ export const App: React.FC = () => {
     setCart([]);
   };
 
-  // Keyhole Lock & Unlock
   const handleUnlockPortal = () => {
     setPortalUnlocked(true);
   };
@@ -104,10 +114,40 @@ export const App: React.FC = () => {
     setPortalUnlocked(false);
   };
 
-  // Synchronize audio engine on mount
   useEffect(() => {
     luxuryAudio.setMuted(!soundEnabled);
   }, [soundEnabled]);
+
+  const beautyDepartments = [
+    {
+      titleEn: 'Couture Makeup',
+      titleAr: 'المكياج الفاخر',
+      img: ASSETS.makeupLuxe,
+      subEn: '24K Velvet Lipsticks & Cushions',
+      subAr: 'أحمر شفاه مخملي وبودرة ذهبية',
+    },
+    {
+      titleEn: '24K Cellular Skincare',
+      titleAr: 'العناية بالبشرة ٢٤ قيراط',
+      img: ASSETS.skincareSerum,
+      subEn: 'Gold & Damask Rose Serums',
+      subAr: 'سيروم وكريم الذهب والورد',
+    },
+    {
+      titleEn: 'Royal Oud & Attars',
+      titleAr: 'دهن العود الملكي المعتق',
+      img: ASSETS.oudAttar,
+      subEn: '18-Year Aged Pure Oils',
+      subAr: 'زيوت عطرية صافية بدون كحول',
+    },
+    {
+      titleEn: 'Hair Mists & Bath Spa',
+      titleAr: 'عطور الشعر والحمام الملكي',
+      img: ASSETS.hairMist,
+      subEn: 'Silk Argan & Hammam Rituals',
+      subAr: 'معطرات الشعر بالحرير والأرغان',
+    },
+  ];
 
   return (
     <div className="relative min-h-screen text-[#ece3ce] selection:bg-[#d4af37] selection:text-[#0e0205] overflow-x-hidden">
@@ -124,13 +164,14 @@ export const App: React.FC = () => {
         />
       )}
 
-      {/* 2. STICKY HAUTE PARFUMERIE NAVIGATION */}
+      {/* 2. STICKY HAUTE PARFUMERIE & BOUTIQUE NAVIGATION */}
       <Navbar
         cartCount={cart.length}
         onOpenCart={() => setIsCartOpen(true)}
         onOpenQuiz={() => setIsQuizOpen(true)}
         onOpenDiscoveryModal={() => setIsDiscoveryModalOpen(true)}
         onOpenConcierge={() => setIsConciergeOpen(true)}
+        onOpenAdmin={() => setIsAdminOpen(true)}
         onLockPortal={handleLockPortal}
         soundEnabled={soundEnabled}
         onToggleSound={handleToggleSound}
@@ -142,7 +183,7 @@ export const App: React.FC = () => {
         {/* ============================================================ */}
         <section
           id="musk-zodiac"
-          className="relative pt-12 pb-24 px-4 sm:px-6 lg:px-8 overflow-hidden min-h-[92vh] flex items-center"
+          className="relative pt-10 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden min-h-[88vh] flex items-center"
         >
           {/* Dynamic background color glow synced with the selected fragrance */}
           <div
@@ -150,88 +191,144 @@ export const App: React.FC = () => {
             style={{ backgroundColor: selectedMusk.colorHex }}
           />
 
-          <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-20">
+          <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center relative z-20">
             
-            {/* Left Column: Poetry, Titles, Accords & Actions */}
-            <div className="lg:col-span-5 text-left space-y-6">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-panel border border-gold/30 text-gold text-xs uppercase tracking-[0.25em] font-cinzel">
+            {/* Left Column: Preserved Latin Brand Badge + Dual/EN/AR Titles & Actions */}
+            <div className="lg:col-span-5 space-y-5">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-panel border border-gold/30 text-gold text-xs uppercase tracking-[0.22em] font-cinzel" dir="ltr">
                 <Sparkles className="w-3.5 h-3.5 text-gold-light" />
                 <span>
-                  Nuance N° {MUSK_COLLECTION.findIndex((m) => m.id === selectedMusk.id) + 1} / 12 —{' '}
-                  {selectedMusk.badge}
+                  LA DOLCE MAISON • N° {musks.findIndex((m) => m.id === selectedMusk.id) + 1} / {musks.length}
                 </span>
               </div>
 
               <div>
-                <div className="font-amiri text-3xl sm:text-4xl text-gold-light/95 mb-1 font-bold tracking-wider">
-                  {selectedMusk.arabicName}
-                </div>
-                <h2 className="font-cinzel text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white mb-2 leading-tight">
-                  {selectedMusk.name}
-                </h2>
-                <p className="font-cormorant italic text-2xl text-gold-light/90">
-                  {selectedMusk.subTitle}
-                </p>
+                {/* In Bilingual & EN: Latin Majesty Title in 1st rank, Arabic clarity right beneath */}
+                {language === 'ar' ? (
+                  <>
+                    <div className="font-cinzel text-xs tracking-[0.25em] text-gold/80 uppercase mb-1" dir="ltr">
+                      {selectedMusk.nameEn}
+                    </div>
+                    <h2 className="font-arabic-ui text-4xl sm:text-5xl font-bold text-white mb-2 leading-tight">
+                      {selectedMusk.arabicName}
+                    </h2>
+                    <p className="font-arabic-ui text-xl text-gold-light/95">
+                      {selectedMusk.subTitleAr}
+                    </p>
+                  </>
+                ) : language === 'en' ? (
+                  <>
+                    <h2 className="font-cinzel text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white mb-2 leading-tight">
+                      {selectedMusk.nameEn}
+                    </h2>
+                    <p className="font-cormorant italic text-2xl text-gold-light/90">
+                      {selectedMusk.subTitleEn}
+                    </p>
+                  </>
+                ) : (
+                  /* BILINGUAL PRESTIGE DESIGN: Latin 1st rank + Arabic 2nd rank */
+                  <>
+                    <h2 className="font-cinzel text-4xl sm:text-5xl font-bold tracking-tight text-white mb-1.5 leading-tight">
+                      {selectedMusk.nameEn}
+                    </h2>
+                    <div className="font-amiri text-2xl sm:text-3xl text-gold-light font-bold tracking-wide mb-1">
+                      {selectedMusk.arabicName}
+                    </div>
+                    <p className="font-cormorant italic text-xl text-gold-light/85">
+                      {selectedMusk.subTitleEn} <span className="text-gold/50 mx-1">•</span>{' '}
+                      <span className="font-arabic-ui not-italic text-sm text-champagne/85">
+                        {selectedMusk.subTitleAr}
+                      </span>
+                    </p>
+                  </>
+                )}
               </div>
 
-              <p className="font-cormorant italic text-base sm:text-lg text-champagne/80 border-l-2 border-gold/60 pl-4 py-1">
-                {selectedMusk.poeticVerse}
+              <p className="font-cormorant italic text-base sm:text-lg text-champagne/85 border-l-2 border-gold/60 pl-4 py-1">
+                {heroDisp.poeticVerse}
               </p>
 
-              <p className="text-champagne/80 text-sm leading-relaxed font-light">
-                {selectedMusk.description}
-              </p>
+              <div className="space-y-1.5">
+                <p className="text-champagne/85 text-sm leading-relaxed font-light">
+                  {heroDisp.description}
+                </p>
+                {language === 'bilingual' && heroDisp.secondaryDescription && (
+                  <p dir="rtl" className="font-arabic-ui text-xs text-champagne/70 leading-relaxed">
+                    {heroDisp.secondaryDescription}
+                  </p>
+                )}
+              </div>
 
               {/* Olfactory Snapshot Badges */}
-              <div className="grid grid-cols-3 gap-3 pt-1">
-                <div className="glass-panel p-3 rounded-2xl border border-gold/20 text-center">
-                  <div className="text-[10px] uppercase font-cinzel text-gold tracking-widest mb-1">
-                    Famille
+              <div className="grid grid-cols-3 gap-2.5 pt-1">
+                <div className="glass-panel p-2.5 rounded-2xl border border-gold/20 text-center">
+                  <div className="text-[10px] uppercase font-cinzel text-gold tracking-wider mb-0.5">
+                    {language === 'ar' ? 'العائلة' : 'Family'}
                   </div>
                   <div className="text-xs text-white font-medium truncate">
-                    {selectedMusk.family.split(' ')[0]}
+                    {heroDisp.family}
                   </div>
                 </div>
-                <div className="glass-panel p-3 rounded-2xl border border-gold/20 text-center">
-                  <div className="text-[10px] uppercase font-cinzel text-gold tracking-widest mb-1">
-                    Tenue
+                <div className="glass-panel p-2.5 rounded-2xl border border-gold/20 text-center">
+                  <div className="text-[10px] uppercase font-cinzel text-gold tracking-wider mb-0.5">
+                    {language === 'ar' ? 'الثبات' : 'Longevity'}
                   </div>
                   <div className="text-xs text-white font-medium">18h — 24h</div>
                 </div>
-                <div className="glass-panel p-3 rounded-2xl border border-gold/20 text-center">
-                  <div className="text-[10px] uppercase font-cinzel text-gold tracking-widest mb-1">
-                    Concentration
+                <div className="glass-panel p-2.5 rounded-2xl border border-gold/20 text-center">
+                  <div className="text-[10px] uppercase font-cinzel text-gold tracking-wider mb-0.5">
+                    {language === 'ar' ? 'التركيز' : 'Extrait'}
                   </div>
-                  <div className="text-xs text-white font-medium">Extrait Pur</div>
+                  <div className="text-xs text-white font-medium truncate">
+                    {heroDisp.concentration}
+                  </div>
                 </div>
               </div>
 
-              {/* Price & Primary Purchase Button */}
-              <div className="pt-4 flex flex-wrap items-center gap-4">
-                <div>
-                  <div className="text-3xl sm:text-4xl font-cinzel font-bold text-gold-emboss">
-                    {selectedMusk.price} €
+              {/* Price, Add to Bag, Engraving & Direct WhatsApp */}
+              <div className="pt-3 space-y-3">
+                <div className="flex flex-wrap items-center gap-3">
+                  <div>
+                    <div className="text-3xl sm:text-4xl font-cinzel font-bold text-gold-emboss">
+                      {selectedMusk.price} {settings.currencySymbol}
+                    </div>
+                    <span className="text-[11px] text-champagne/60 tracking-wider uppercase font-light">
+                      {heroDisp.volume}
+                    </span>
                   </div>
-                  <span className="text-[11px] text-champagne/60 tracking-wider uppercase font-light">
-                    {selectedMusk.volume}
-                  </span>
+
+                  <button
+                    onClick={() => handleAddToCart(selectedMusk)}
+                    className="flex-1 min-w-[180px] py-3.5 px-5 rounded-full bg-gradient-to-r from-gold via-gold-light to-gold text-burgundy-950 font-cinzel text-xs uppercase tracking-[0.2em] font-bold shadow-[0_10px_30px_rgba(212,175,55,0.35)] hover:shadow-[0_15px_40px_rgba(212,175,55,0.55)] transition-all duration-300 hover:scale-[1.02] flex items-center justify-center gap-2"
+                  >
+                    <ShoppingBag className="w-4 h-4" />
+                    <span>
+                      {language === 'ar'
+                        ? 'أضف إلى الحقيبة'
+                        : language === 'en'
+                        ? 'Acquire Flacon'
+                        : 'Acquire • أضف للحقيبة'}
+                    </span>
+                  </button>
+
+                  <button
+                    onClick={() => setEngravingMusk(selectedMusk)}
+                    className="p-3.5 rounded-full glass-panel-glow border border-gold/40 text-gold hover:border-gold hover:text-white transition-all shadow-md"
+                    title="24K Gold Engraving"
+                  >
+                    <Feather className="w-4 h-4" />
+                  </button>
                 </div>
 
-                <button
-                  onClick={() => handleAddToCart(selectedMusk)}
-                  className="flex-1 min-w-[210px] py-4 px-6 rounded-full bg-gradient-to-r from-gold via-gold-light to-gold text-burgundy-950 font-cinzel text-xs uppercase tracking-[0.25em] font-bold shadow-[0_10px_30px_rgba(212,175,55,0.35)] hover:shadow-[0_15px_40px_rgba(212,175,55,0.55)] transition-all duration-300 hover:scale-[1.02] flex items-center justify-center gap-2"
-                >
-                  <ShoppingBag className="w-4 h-4" />
-                  <span>Acquérir ce Flacon</span>
-                </button>
-
-                <button
-                  onClick={() => setEngravingMusk(selectedMusk)}
-                  className="p-3.5 rounded-full glass-panel-glow border border-gold/40 text-gold hover:border-gold hover:text-white transition-all shadow-md"
-                  title="Personnaliser par gravure or 24K"
-                >
-                  <Feather className="w-4 h-4" />
-                </button>
+                {/* Hero WhatsApp Instant Order */}
+                <WhatsAppProductButton
+                  productName={selectedMusk.nameEn}
+                  arabicName={selectedMusk.arabicName}
+                  price={selectedMusk.price}
+                  volume={selectedMusk.volume}
+                  variant="hero"
+                  className="w-full"
+                />
               </div>
             </div>
 
@@ -239,11 +336,10 @@ export const App: React.FC = () => {
             <div className="lg:col-span-4 flex flex-col items-center justify-center relative select-none">
               <PerfumeBottleVisual musk={selectedMusk} isHero={true} />
 
-              {/* Florentine Gold Pedestal */}
               <div className="w-60 h-8 bg-gradient-to-r from-gold/20 via-gold/55 to-gold/20 rounded-full blur-[2px] border-t border-gold/70 mt-[-15px] shadow-[0_20px_35px_rgba(0,0,0,0.9)]" />
-              <div className="text-[11px] font-cinzel uppercase text-gold/80 tracking-[0.3em] mt-3 flex items-center gap-2">
+              <div className="text-[11px] font-cinzel uppercase text-gold/80 tracking-[0.25em] mt-3 flex items-center gap-2" dir="ltr">
                 <span className="w-6 h-[1px] bg-gold/40" />
-                <span>Flacon Verrier & Capot Albâtre</span>
+                <span>LA DOLCE MAISON • IBRAQ</span>
                 <span className="w-6 h-[1px] bg-gold/40" />
               </div>
             </div>
@@ -251,28 +347,28 @@ export const App: React.FC = () => {
             {/* Right Column: Palette of 12 Swatches & Discovery Set Teaser */}
             <div className="lg:col-span-3 space-y-5">
               <div className="flex items-center justify-between border-b border-gold/20 pb-3">
-                <h3 className="font-cinzel text-xs uppercase tracking-[0.2em] text-gold font-bold">
-                  Palette des 12 Essences
+                <h3 className="font-cinzel text-xs uppercase tracking-[0.18em] text-gold font-bold">
+                  {language === 'ar' ? 'ألوان المسك الـ ١٢' : '12 Musk Shades'}
                 </h3>
                 <button
                   onClick={() => setIsDiscoveryModalOpen(true)}
                   className="text-[10px] font-cinzel text-champagne/70 hover:text-gold uppercase tracking-wider flex items-center gap-1"
                 >
-                  <span>Coffret Complet</span>
+                  <span>{language === 'ar' ? 'الصندوق الكامل' : 'Full Set'}</span>
                   <Eye className="w-3 h-3" />
                 </button>
               </div>
 
               {/* 4x3 Interactive Palette Swatches */}
               <div className="grid grid-cols-4 gap-2.5">
-                {MUSK_COLLECTION.map((musk, index) => {
+                {musks.map((musk, index) => {
                   const isCurrent = musk.id === selectedMusk.id;
                   return (
                     <button
                       key={musk.id}
                       onClick={() => {
                         luxuryAudio.playChime(1 + (index % 4) * 0.1);
-                        setSelectedMusk(musk);
+                        setSelectedMuskId(musk.id);
                       }}
                       className={`group relative p-2 rounded-xl transition-all duration-300 flex flex-col items-center justify-center border ${
                         isCurrent
@@ -280,7 +376,6 @@ export const App: React.FC = () => {
                           : 'border-white/10 hover:border-gold/50 bg-burgundy-900/40'
                       }`}
                     >
-                      {/* Glass Pill Swatch */}
                       <div
                         className="w-7 h-9 rounded-md shadow-md border border-white/25 transition-transform group-hover:scale-110 flex items-center justify-center relative overflow-hidden"
                         style={{ backgroundColor: musk.colorHex }}
@@ -292,7 +387,7 @@ export const App: React.FC = () => {
                       </div>
 
                       <span className="text-[9px] font-cinzel uppercase text-champagne/80 tracking-tighter mt-1 text-center truncate w-full">
-                        {musk.name.replace('Musk ', '')}
+                        {musk.nameEn.replace(' Musk', '').split(' ').slice(-1)[0]}
                       </span>
                     </button>
                   );
@@ -309,12 +404,14 @@ export const App: React.FC = () => {
                       className="w-full h-full object-cover animate-spin-slow"
                     />
                   </div>
-                  <div className="flex-1 text-left">
+                  <div className="flex-1">
                     <h4 className="font-cinzel text-xs uppercase text-gold font-bold">
-                      Le Cercle Céleste
+                      {language === 'ar' ? 'الصندوق الفلكي ١٢ عطراً' : 'Celestial 12-Set'}
                     </h4>
                     <p className="text-[11px] text-champagne/70 font-light">
-                      L'écrin rond complet avec les 12 essences de 25 ml.
+                      {language === 'ar'
+                        ? 'المنصة الدائرية الكاملة بـ ١٢ زجاجة ٢٥ مل'
+                        : 'Complete rotating coffret with 12 x 25 ml elixirs.'}
                     </p>
                   </div>
                 </div>
@@ -322,7 +419,11 @@ export const App: React.FC = () => {
                   onClick={() => setIsDiscoveryModalOpen(true)}
                   className="mt-3 w-full py-2 bg-gold/20 hover:bg-gold/30 border border-gold/50 text-gold text-xs font-cinzel uppercase tracking-widest rounded-xl transition-colors flex items-center justify-center gap-1.5"
                 >
-                  <span>Découvrir le Coffret — 490 €</span>
+                  <span>
+                    {language === 'ar'
+                      ? `استكشف الصندوق — ${COLLECTOR_CAROUSEL_SET.price} ${settings.currencySymbol}`
+                      : `Explore Set — ${COLLECTOR_CAROUSEL_SET.price} ${settings.currencySymbol}`}
+                  </span>
                   <Eye className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -333,94 +434,181 @@ export const App: React.FC = () => {
         </section>
 
         {/* ============================================================ */}
-        {/* 4. CARROUSEL CIRCULAIRE INTERACTIF DES 12 MUSCS (ASTROLABE) */}
+        {/* 3B. NEW LUXURY BEAUTY & PERFUMERY DEPARTMENTS SHOWCASE STRIP */}
+        {/* ============================================================ */}
+        <section className="py-16 border-t border-gold/20 bg-black/35 relative z-20">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+              <div>
+                <span className="font-cinzel text-xs uppercase tracking-[0.22em] text-gold block mb-1" dir="ltr">
+                  LA DOLCE MAISON — HAUTE BEAUTÉ & PARFUMERIE
+                </span>
+                <h2 className="font-cinzel text-2xl sm:text-3xl font-bold text-white">
+                  {language === 'ar'
+                    ? 'أقسام الجمال والعطور الملكية المتكاملة'
+                    : 'Explore Our Luxury Perfumery & Beauty Universes'}
+                </h2>
+              </div>
+              <a
+                href="#catalogue"
+                className="text-xs font-cinzel uppercase tracking-widest text-gold hover:text-gold-light flex items-center gap-1.5"
+              >
+                <span>
+                  {language === 'ar' ? 'تصفح جميع المنتجات ←' : 'View Full Boutique Catalog →'}
+                </span>
+              </a>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {beautyDepartments.map((dept, i) => (
+                <a
+                  key={i}
+                  href="#catalogue"
+                  className="group relative h-64 rounded-3xl overflow-hidden border border-gold/30 hover:border-gold shadow-xl transition-all duration-500 hover:-translate-y-1"
+                >
+                  <img
+                    src={dept.img}
+                    alt={dept.titleEn}
+                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0e0205] via-[#0e0205]/45 to-transparent" />
+                  <div className="absolute bottom-4 left-4 right-4">
+                    <h3 className="font-cinzel text-sm font-bold text-white group-hover:text-gold transition-colors">
+                      {language === 'ar' ? dept.titleAr : dept.titleEn}
+                    </h3>
+                    {language === 'bilingual' && (
+                      <div className="font-arabic-ui text-xs text-gold-light font-semibold">
+                        {dept.titleAr}
+                      </div>
+                    )}
+                    <p className="text-[11px] text-champagne/75 font-light mt-0.5">
+                      {language === 'ar' ? dept.subAr : dept.subEn}
+                    </p>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ============================================================ */}
+        {/* 4. COMPLETE BOUTIQUE CATALOG (MOVED HIGH FOR IMMEDIATE SHOPPING) */}
+        {/* ============================================================ */}
+        <ProductCatalog
+          onSelectMusk={(musk) => setSelectedMuskId(musk.id)}
+          onAddToCart={(item) => handleAddToCart(item)}
+          onOpenEngravingModal={(musk) => setEngravingMusk(musk)}
+          onQuickView={(item) => setQuickViewItem(item)}
+        />
+
+        {/* ============================================================ */}
+        {/* 5. CARROUSEL CIRCULAIRE INTERACTIF DES 12 MUSCS (ASTROLABE) */}
         {/* ============================================================ */}
         <CircularCarousel
           selectedMusk={selectedMusk}
-          onSelectMusk={(musk) => setSelectedMusk(musk)}
+          onSelectMusk={(musk) => setSelectedMuskId(musk.id)}
           onAddToCart={(musk) => handleAddToCart(musk)}
           onOpenDiscoveryModal={() => setIsDiscoveryModalOpen(true)}
           onOpenEngravingModal={(musk) => setEngravingMusk(musk)}
         />
 
         {/* ============================================================ */}
-        {/* 5. LE PLATEAU ROYAL : ZOOM SUR LE COFFRET 12 ESSENCES */}
+        {/* 6. LE PLATEAU ROYAL : ZOOM SUR LE COFFRET 12 ESSENCES */}
         {/* ============================================================ */}
-        <section id="discovery-set" className="py-24 bg-burgundy-texture border-y border-gold/20 relative">
+        <section id="discovery-set" className="py-24 bg-burgundy-texture border-b border-gold/20 relative">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
               
-              {/* Photo Authentique du Coffret Rond Rotatif */}
               <div className="lg:col-span-6 flex justify-center">
                 <div
                   className="relative group cursor-pointer"
                   onClick={() => setIsDiscoveryModalOpen(true)}
                 >
                   <div className="absolute -inset-6 bg-gold/20 rounded-full blur-2xl group-hover:bg-gold/35 transition-all duration-700" />
-                  <div className="relative z-10 w-72 sm:w-88 md:w-[450px] aspect-square rounded-full p-2.5 bg-gradient-to-tr from-gold/50 via-gold-light/20 to-gold/60 shadow-[0_20px_60px_rgba(0,0,0,0.95)]">
+                  <div className="relative z-10 w-72 sm:w-88 md:w-[440px] aspect-square rounded-full p-2.5 bg-gradient-to-tr from-gold/50 via-gold-light/20 to-gold/60 shadow-[0_20px_60px_rgba(0,0,0,0.95)]">
                     <img
                       src={ASSETS.carousel}
-                      alt="Le Coffret Rond des 12 Muscs IBRAQ"
+                      alt="Celestial IBRAQ 12 Coffret"
                       className="w-full h-full object-contain rounded-full group-hover:rotate-6 transition-transform duration-1000"
                     />
                   </div>
                   <div className="absolute bottom-4 right-4 bg-burgundy-950/90 border border-gold px-4 py-2 rounded-full font-cinzel text-xs text-gold uppercase tracking-widest shadow-xl flex items-center gap-2">
                     <Sparkles className="w-3.5 h-3.5 text-gold-light" />
-                    <span>Coffret Signature</span>
+                    <span>Signature Collector</span>
                   </div>
                 </div>
               </div>
 
-              {/* Explication & Détails du Coffret */}
-              <div className="lg:col-span-6 space-y-6 text-left">
-                <div className="inline-flex items-center gap-2 text-xs font-cinzel uppercase text-gold tracking-[0.25em]">
+              <div className="lg:col-span-6 space-y-5">
+                <div className="inline-flex items-center gap-2 text-xs font-cinzel uppercase text-gold tracking-[0.22em]" dir="ltr">
                   <Crown className="w-4 h-4 text-gold-light" />
-                  <span>Édition Collector Numérotée</span>
+                  <span>LA DOLCE MAISON — NUMBERED COLLECTOR</span>
                 </div>
 
                 <h2 className="font-cinzel text-3xl sm:text-5xl font-bold text-white tracking-wide">
-                  Le Cercle Céleste IBRAQ
+                  {language === 'ar'
+                    ? COLLECTOR_CAROUSEL_SET.arabicName
+                    : COLLECTOR_CAROUSEL_SET.nameEn}
                 </h2>
-                <p className="font-cormorant italic text-2xl text-gold-light">
-                  « Douze constellations parfumées réunies sur un astrolabe d'albâtre »
-                </p>
+
+                {language === 'bilingual' && (
+                  <div className="font-arabic-ui text-xl text-gold-light font-semibold">
+                    {COLLECTOR_CAROUSEL_SET.arabicName}
+                  </div>
+                )}
 
                 <p className="text-champagne/80 text-sm leading-relaxed font-light">
-                  Conçu tel un chef-d’œuvre d'orfèvrerie pour les collectionneurs et esthètes, ce coffret circulaire immaculé réunit l’intégralité des douze déclinaisons de musc IBRAQ. Chaque miniature de 25 ml est logée avec précision sur son socle gravé d’arabesques, offrant une infinité de rituels de superposition (<em>layering</em>) parfumés.
+                  {language === 'ar'
+                    ? COLLECTOR_CAROUSEL_SET.descriptionAr
+                    : COLLECTOR_CAROUSEL_SET.descriptionEn}
                 </p>
 
-                {/* Technical Perks */}
-                <div className="space-y-3 pt-2">
+                <div className="space-y-2.5 pt-1">
                   <div className="flex items-center gap-3 text-xs text-champagne/90">
                     <CheckCircle2 className="w-4 h-4 text-gold flex-shrink-0" />
-                    <span>12 flacons individuels de 25 ml (Total 300 ml d'Élixir)</span>
+                    <span>
+                      {language === 'ar'
+                        ? '١٢ زجاجة عطر بحجم ٢٥ مل (إجمالي ٣٠٠ مل من الإكسير النقي)'
+                        : '12 individual 25 ml crystal flacons (300 ml total pure elixir)'}
+                    </span>
                   </div>
                   <div className="flex items-center gap-3 text-xs text-champagne/90">
                     <CheckCircle2 className="w-4 h-4 text-gold flex-shrink-0" />
-                    <span>Présentoir rotatif artisanal en céramique blanche et laiton</span>
-                  </div>
-                  <div className="flex items-center gap-3 text-xs text-champagne/90">
-                    <CheckCircle2 className="w-4 h-4 text-gold flex-shrink-0" />
-                    <span>Certificat d'authenticité calligraphié à la main & sceau de cire bordeaux</span>
+                    <span>
+                      {language === 'ar'
+                        ? 'منصة عرض دائرية دوارة من السيراميك الأبيض والنحاس المذهب'
+                        : 'Artisanal rotating display stand in white alabaster ceramic & brass'}
+                    </span>
                   </div>
                 </div>
 
-                <div className="pt-4 flex items-center gap-6">
-                  <div>
-                    <div className="text-3xl sm:text-4xl font-cinzel font-bold text-gold-emboss">
-                      490 €
+                <div className="pt-4 space-y-3 max-w-md">
+                  <div className="flex items-center gap-6">
+                    <div>
+                      <div className="text-3xl sm:text-4xl font-cinzel font-bold text-gold-emboss">
+                        {COLLECTOR_CAROUSEL_SET.price} {settings.currencySymbol}
+                      </div>
+                      <span className="text-[11px] text-champagne/60 tracking-wider uppercase font-light">
+                        VIP Insured Delivery
+                      </span>
                     </div>
-                    <span className="text-[11px] text-champagne/60 tracking-wider uppercase font-light">
-                      Livraison Sécurisée Offerte
-                    </span>
+                    <button
+                      onClick={() => handleAddToCart(COLLECTOR_CAROUSEL_SET)}
+                      className="flex-1 px-6 py-4 bg-gradient-to-r from-gold via-gold-light to-gold text-burgundy-950 font-cinzel text-xs font-bold uppercase tracking-[0.18em] rounded-full hover:scale-105 transition-all shadow-lg shadow-gold/20 flex items-center justify-center gap-2"
+                    >
+                      <ShoppingBag className="w-4 h-4" />
+                      <span>{language === 'ar' ? 'اطلب الصندوق' : 'Order Coffret'}</span>
+                    </button>
                   </div>
-                  <button
-                    onClick={() => handleAddToCart(COLLECTOR_CAROUSEL_SET)}
-                    className="px-8 py-4 bg-gradient-to-r from-gold via-gold-light to-gold text-burgundy-950 font-cinzel text-xs font-bold uppercase tracking-[0.2em] rounded-full hover:scale-105 transition-all shadow-lg shadow-gold/20 flex items-center gap-2"
-                  >
-                    <ShoppingBag className="w-4 h-4" />
-                    <span>Commander le Coffret</span>
-                  </button>
+
+                  <WhatsAppProductButton
+                    productName={COLLECTOR_CAROUSEL_SET.nameEn}
+                    arabicName={COLLECTOR_CAROUSEL_SET.arabicName}
+                    price={COLLECTOR_CAROUSEL_SET.price}
+                    volume={COLLECTOR_CAROUSEL_SET.volume}
+                    variant="hero"
+                    className="w-full"
+                  />
                 </div>
               </div>
 
@@ -429,27 +617,17 @@ export const App: React.FC = () => {
         </section>
 
         {/* ============================================================ */}
-        {/* 6. PYRAMIDE OLFACTIVE INTERACTIVE */}
+        {/* 7. PYRAMIDE OLFACTIVE INTERACTIVE */}
         {/* ============================================================ */}
         <OlfactoryPyramid musk={selectedMusk} />
 
         {/* ============================================================ */}
-        {/* 7. LE RITUEL DE LAYERING IMPÉRIAL */}
+        {/* 8. LE RITUEL DE LAYERING IMPÉRIAL */}
         {/* ============================================================ */}
         <LayeringRitual
           currentMusk={selectedMusk}
-          onSelectMusk={(musk) => setSelectedMusk(musk)}
+          onSelectMusk={(musk) => setSelectedMuskId(musk.id)}
           onAddToCart={(musk) => handleAddToCart(musk)}
-        />
-
-        {/* ============================================================ */}
-        {/* 8. CATALOGUE COMPLET : TOUTES LES COLLECTIONS & CATÉGORIES */}
-        {/* ============================================================ */}
-        <ProductCatalog
-          onSelectMusk={(musk) => setSelectedMusk(musk)}
-          onAddToCart={(item) => handleAddToCart(item)}
-          onOpenEngravingModal={(musk) => setEngravingMusk(musk)}
-          onQuickView={(item) => setQuickViewItem(item)}
         />
 
         {/* ============================================================ */}
@@ -462,10 +640,10 @@ export const App: React.FC = () => {
               <div className="lg:col-span-5 flex justify-center">
                 <div className="relative group">
                   <div className="absolute -inset-4 bg-gold/20 rounded-3xl blur-xl" />
-                  <div className="relative z-10 w-64 sm:w-72 h-96 sm:h-[440px] rounded-3xl overflow-hidden border-2 border-gold/40 shadow-2xl">
+                  <div className="relative z-10 w-64 sm:w-72 h-96 sm:h-[430px] rounded-3xl overflow-hidden border-2 border-gold/40 shadow-2xl">
                     <img
                       src={ASSETS.keyholeShield}
-                      alt="La Serrure Florentine"
+                      alt="La Dolce Maison Keyhole Crest"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-burgundy-950 via-transparent to-transparent opacity-60" />
@@ -473,47 +651,37 @@ export const App: React.FC = () => {
                 </div>
               </div>
 
-              <div className="lg:col-span-7 space-y-6 text-left">
-                <div className="inline-flex items-center gap-2 text-xs font-cinzel uppercase text-gold tracking-widest font-bold">
+              <div className="lg:col-span-7 space-y-5">
+                <div className="inline-flex items-center gap-2 text-xs font-cinzel uppercase text-gold tracking-widest font-bold" dir="ltr">
                   <Key className="w-4 h-4" />
-                  <span>L'Héritage & La Philosophie</span>
+                  <span>LA DOLCE MAISON — HERITAGE SINCE 1888</span>
                 </div>
                 <h2 className="font-cinzel text-3xl sm:text-5xl font-bold text-white">
-                  Le Secret du Trou de Serrure Florentin
+                  {language === 'ar'
+                    ? 'سرّ شعار المفتاح الفلورنسي الذهبي'
+                    : 'The Secret of the Florentine Golden Keyhole'}
                 </h2>
-                <p className="font-cormorant italic text-xl sm:text-2xl text-gold-light">
-                  « Une porte dérobée vers l'alchimie secrète des Médicis et des parfumeurs d'Orient »
-                </p>
-
+                {language === 'bilingual' && (
+                  <p className="font-arabic-ui text-lg text-gold-light font-semibold">
+                    إرث يجمع بين أسرار العطور الشرقية وفنون عصر النهضة الإيطالي
+                  </p>
+                )}
                 <p className="text-champagne/80 text-sm leading-relaxed font-light">
-                  Depuis 1888, le motif de la serrure ornementale gravée dans le bronze patiné symbolise la discrétion aristocratique de La Dolce Maison. Derrière cette armoirie se cache le savoir-faire jalousement gardé de la macération lente des muscs nobles, infusés dans des cuves de cuivre entourées de velours grenat.
+                  {language === 'ar'
+                    ? 'يرمز شعار ثقب المفتاح البرونزي المذهب إلى الخصوصية الملكية لدار LA DOLCE MAISON، حيث تُعتّق أثمن خلاصات المسك والعود وتُصاغ مستحضرات التجميل بالذهب عيار ٢٤ قيراط.'
+                    : 'Since 1888, our ornate bronze keyhole emblem has guarded LA DOLCE MAISON’s slow-macerated royal musks, aged Eastern oud attars, and 24K gold-infused beauty rituals.'}
                 </p>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                  <div className="glass-panel p-4 rounded-xl border border-gold/20">
-                    <h4 className="font-cinzel text-xs uppercase text-gold font-bold mb-1">
-                      Macération Solaire de 12 Mois
-                    </h4>
-                    <p className="text-xs text-champagne/70 font-light">
-                      Chaque jus repose un an complet pour que les molécules de musc fusionnent intimement avec les absolues de fleurs.
-                    </p>
-                  </div>
-                  <div className="glass-panel p-4 rounded-xl border border-gold/20">
-                    <h4 className="font-cinzel text-xs uppercase text-gold font-bold mb-1">
-                      Verre Soufflé & Albâtre
-                    </h4>
-                    <p className="text-xs text-champagne/70 font-light">
-                      Les capots sphériques sont sculptés dans un albâtre blanc dense et gravés d'arabesques à la main.
-                    </p>
-                  </div>
-                </div>
 
                 <div className="pt-2">
                   <button
                     onClick={() => setIsConciergeOpen(true)}
-                    className="px-6 py-3 rounded-full border border-gold text-gold hover:bg-gold hover:text-burgundy-950 transition-all font-cinzel text-xs uppercase tracking-widest flex items-center gap-2"
+                    className="px-6 py-3 rounded-full border border-gold text-gold hover:bg-gold hover:text-burgundy-950 transition-all font-cinzel text-xs uppercase tracking-widest inline-flex items-center gap-2"
                   >
-                    <span>Prendre Rendez-Vous au Salon Privé</span>
+                    <span>
+                      {language === 'ar'
+                        ? 'احجز استشارة خاصة في الصالون الملكي'
+                        : 'Book a Private VIP Consultation'}
+                    </span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -525,13 +693,11 @@ export const App: React.FC = () => {
       </main>
 
       {/* 10. PIED DE PAGE IMPÉRIAL */}
-      <Footer />
+      <Footer onOpenAdmin={() => setIsAdminOpen(true)} />
 
       {/* ============================================================ */}
-      {/* 11. MODALS & INTERACTIVE DRAWERS */}
+      {/* 11. MODALS, CART & FULL STORE ADMIN SUITE */}
       {/* ============================================================ */}
-      
-      {/* Panier Latéral */}
       <CartDrawer
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
@@ -540,7 +706,6 @@ export const App: React.FC = () => {
         onClearCart={handleClearCart}
       />
 
-      {/* Modal Gravure Dorée */}
       <EngravingModal
         musk={engravingMusk}
         isOpen={!!engravingMusk}
@@ -550,26 +715,23 @@ export const App: React.FC = () => {
         }}
       />
 
-      {/* Modal Testeur de Profil Olfactif */}
       <FragranceQuiz
         isOpen={isQuizOpen}
         onClose={() => setIsQuizOpen(false)}
         onSelectResult={(musk) => {
-          setSelectedMusk(musk);
+          setSelectedMuskId(musk.id);
           const heroElem = document.getElementById('musk-zodiac');
           if (heroElem) heroElem.scrollIntoView({ behavior: 'smooth' });
         }}
         onAddToCart={(musk) => handleAddToCart(musk)}
       />
 
-      {/* Modal Découverte Coffret 12 Flacons */}
       <DiscoveryModal
         isOpen={isDiscoveryModalOpen}
         onClose={() => setIsDiscoveryModalOpen(false)}
         onAddToCart={(item) => handleAddToCart(item)}
       />
 
-      {/* Modal Aperçu Rapide */}
       <QuickViewModal
         item={quickViewItem}
         isOpen={!!quickViewItem}
@@ -578,13 +740,25 @@ export const App: React.FC = () => {
         onOpenEngravingModal={(musk) => setEngravingMusk(musk)}
       />
 
-      {/* Modal Conciergerie Privée */}
       <PrivateConciergeModal
         isOpen={isConciergeOpen}
         onClose={() => setIsConciergeOpen(false)}
       />
 
+      <AdminDashboardModal
+        isOpen={isAdminOpen}
+        onClose={() => setIsAdminOpen(false)}
+      />
+
     </div>
+  );
+};
+
+export const App: React.FC = () => {
+  return (
+    <StoreProvider>
+      <BoutiqueShell />
+    </StoreProvider>
   );
 };
 

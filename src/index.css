@@ -20,7 +20,17 @@
   --font-cinzel: "Cinzel", serif;
   --font-cormorant: "Cormorant Garamond", serif;
   --font-amiri: "Amiri", serif;
+  --font-cairo: "Cairo", sans-serif;
   --font-sans: "Montserrat", sans-serif;
+}
+
+/* Arabic & RTL Typography Harmony */
+[dir="rtl"] {
+  font-family: 'Cairo', 'Amiri', sans-serif;
+}
+
+.font-arabic-ui {
+  font-family: 'Cairo', 'Amiri', sans-serif;
 }
 
 /* Background Atmosphere */

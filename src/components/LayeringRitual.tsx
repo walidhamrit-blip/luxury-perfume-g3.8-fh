@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { Layers, Sparkles, Plus, ShoppingBag, ArrowRight } from 'lucide-react';
 import { MuskFragrance } from '../types';
-import { MUSK_COLLECTION } from '../data/perfumes';
 import { luxuryAudio } from '../services/audio';
+import { useStore } from '../context/StoreContext';
+import { getMuskDisplay } from '../utils/i18n';
 
 interface LayeringRitualProps {
   currentMusk: MuskFragrance;
@@ -15,9 +16,9 @@ export const LayeringRitual: React.FC<LayeringRitualProps> = ({
   onSelectMusk,
   onAddToCart,
 }) => {
-  // Find recommended partner
+  const { language, musks, settings } = useStore();
   const defaultCompanion =
-    MUSK_COLLECTION.find((m) => m.id === currentMusk.pairingWith) || MUSK_COLLECTION[0];
+    musks.find((m) => m.id === currentMusk.pairingWith) || musks[0];
   const [secondaryMusk, setSecondaryMusk] = useState<MuskFragrance>(defaultCompanion);
 
   const handleSelectCompanion = (musk: MuskFragrance) => {
@@ -25,63 +26,64 @@ export const LayeringRitual: React.FC<LayeringRitualProps> = ({
     setSecondaryMusk(musk);
   };
 
-  const duoPrice = currentMusk.price + secondaryMusk.price - 30; // 30 € privileged pairing courtesy
+  const disp1 = getMuskDisplay(currentMusk, language);
+  const disp2 = getMuskDisplay(secondaryMusk, language);
+  const duoPrice = currentMusk.price + secondaryMusk.price - 30;
 
   return (
     <section className="py-20 bg-burgundy-texture border-y border-gold/20 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         <div className="text-center max-w-3xl mx-auto mb-12">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-panel border border-gold/30 text-gold text-xs uppercase tracking-[0.25em] font-cinzel mb-3">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-panel border border-gold/30 text-gold text-xs uppercase tracking-[0.22em] font-cinzel mb-3" dir="ltr">
             <Layers className="w-3.5 h-3.5 text-gold-light" />
-            <span>L'Alchimie du Layering</span>
+            <span>LA DOLCE MAISON — LAYERING ALCHEMY</span>
           </div>
-          <h2 className="font-cinzel text-3xl sm:text-5xl font-bold text-white tracking-wide mb-3">
-            Le Rituel de Superposition Impériale
+          <h2
+            className={`${
+              language === 'ar' ? 'font-arabic-ui' : 'font-cinzel'
+            } text-3xl sm:text-5xl font-bold text-white tracking-wide mb-2`}
+          >
+            {language === 'ar'
+              ? 'طقوس مزج العطور الملكية (Layering)'
+              : 'Imperial Scent Layering Ritual'}
           </h2>
-          <p className="font-cormorant italic text-xl sm:text-2xl text-gold-light/90">
-            « Deux flacons, une signature unique au monde sur votre peau »
-          </p>
-          <p className="text-xs sm:text-sm text-champagne/70 font-light max-w-xl mx-auto mt-2">
-            La tradition d'Orient et des cours royales florentines marie deux muscs complémentaires : l'un appliqué aux points de pulsation, l'autre vaporisé en halo sur les étoffes.
-          </p>
+          {language === 'bilingual' && (
+            <p className="font-arabic-ui text-lg text-gold-light font-semibold">
+              فن مزج عطرين من المسك لابتكار بصمتك الخاصة
+            </p>
+          )}
         </div>
 
-        {/* The Two Flacons in Union */}
-        <div className="glass-panel-glow p-8 sm:p-12 rounded-3xl border border-gold/30 max-w-5xl mx-auto">
-          
+        <div className="glass-panel-glow p-8 sm:p-10 rounded-3xl border border-gold/30 max-w-5xl mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-11 gap-6 items-center">
             
             {/* Primary Musk */}
-            <div 
+            <div
               onClick={() => onSelectMusk(currentMusk)}
               className="md:col-span-5 text-center p-6 rounded-2xl glass-panel border border-gold/30 relative cursor-pointer hover:border-gold transition-colors"
-              title="Voir la fiche détaillée de cette essence"
             >
               <span className="text-[10px] font-cinzel uppercase tracking-widest text-gold font-bold block mb-2">
-                Premier Accord (Base sur Peau)
+                {language === 'ar' ? 'العطر الأساسي على البشرة' : 'First Layer (Pulse Points)'}
               </span>
               <div
-                className="w-16 h-16 mx-auto rounded-full mb-3 shadow-lg flex items-center justify-center border-2 border-white/20"
+                className="w-14 h-14 mx-auto rounded-full mb-3 shadow-lg flex items-center justify-center border-2 border-white/20"
                 style={{ backgroundColor: currentMusk.colorHex }}
               >
                 <span className="font-amiri text-lg text-white font-bold">1</span>
               </div>
-              <div className="font-amiri text-xl text-gold-light font-bold">
-                {currentMusk.arabicName}
-              </div>
-              <div className="font-cinzel text-lg font-bold text-white">
-                {currentMusk.name}
-              </div>
+              <div className="font-cinzel text-lg font-bold text-white">{disp1.primaryTitle}</div>
+              {disp1.secondaryTitle && (
+                <div className="font-amiri text-lg text-gold-light font-bold">
+                  {disp1.secondaryTitle}
+                </div>
+              )}
               <div className="text-xs font-cormorant italic text-gold-light mt-1">
-                {currentMusk.subTitle}
-              </div>
-              <div className="text-[11px] text-champagne/70 font-light mt-2">
-                Famille : {currentMusk.family}
+                {disp1.subTitle}
               </div>
             </div>
 
-            {/* Alchemical + Symbol */}
+            {/* + Symbol */}
             <div className="md:col-span-1 flex justify-center py-2">
               <div className="w-12 h-12 rounded-full bg-gold/20 border border-gold flex items-center justify-center text-gold shadow-[0_0_20px_rgba(212,175,55,0.4)]">
                 <Plus className="w-6 h-6" />
@@ -91,37 +93,36 @@ export const LayeringRitual: React.FC<LayeringRitualProps> = ({
             {/* Secondary Musk */}
             <div className="md:col-span-5 text-center p-6 rounded-2xl glass-panel border border-gold/30 relative">
               <span className="text-[10px] font-cinzel uppercase tracking-widest text-gold font-bold block mb-2">
-                Second Accord (Halo de Voile)
+                {language === 'ar' ? 'العطر المكمل للهالة والفوحان' : 'Second Layer (Silk Halo)'}
               </span>
               <div
-                className="w-16 h-16 mx-auto rounded-full mb-3 shadow-lg flex items-center justify-center border-2 border-white/20"
+                className="w-14 h-14 mx-auto rounded-full mb-3 shadow-lg flex items-center justify-center border-2 border-white/20"
                 style={{ backgroundColor: secondaryMusk.colorHex }}
               >
                 <span className="font-amiri text-lg text-white font-bold">2</span>
               </div>
-              <div className="font-amiri text-xl text-gold-light font-bold">
-                {secondaryMusk.arabicName}
-              </div>
-              <div className="font-cinzel text-lg font-bold text-white">
-                {secondaryMusk.name}
-              </div>
+              <div className="font-cinzel text-lg font-bold text-white">{disp2.primaryTitle}</div>
+              {disp2.secondaryTitle && (
+                <div className="font-amiri text-lg text-gold-light font-bold">
+                  {disp2.secondaryTitle}
+                </div>
+              )}
               <div className="text-xs font-cormorant italic text-gold-light mt-1">
-                {secondaryMusk.subTitle}
-              </div>
-              <div className="text-[11px] text-champagne/70 font-light mt-2">
-                Famille : {secondaryMusk.family}
+                {disp2.subTitle}
               </div>
             </div>
 
           </div>
 
-          {/* Quick Selector for the 2nd Musk */}
-          <div className="mt-8 pt-6 border-t border-gold/20">
+          {/* Quick Selector for 2nd Musk */}
+          <div className="mt-7 pt-5 border-t border-gold/20">
             <div className="text-xs font-cinzel uppercase tracking-widest text-gold text-center mb-3">
-              Choisir une autre essence pour le duo :
+              {language === 'ar'
+                ? 'اختر عطراً ثانياً لتجربة التناغم:'
+                : 'Select a companion musk for your duo:'}
             </div>
             <div className="flex flex-wrap items-center justify-center gap-2">
-              {MUSK_COLLECTION.map((musk) => {
+              {musks.map((musk) => {
                 if (musk.id === currentMusk.id) return null;
                 const isSelected = musk.id === secondaryMusk.id;
                 return (
@@ -138,36 +139,36 @@ export const LayeringRitual: React.FC<LayeringRitualProps> = ({
                       className="w-2.5 h-2.5 rounded-full inline-block"
                       style={{ backgroundColor: musk.colorHex }}
                     />
-                    <span>{musk.name.replace('Musk ', '')}</span>
+                    <span>{language === 'ar' ? musk.arabicName : musk.nameEn.replace(' Musk', '')}</span>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* Layering Alchemy Result & Privileged Duo Order */}
-          <div className="mt-8 p-6 rounded-2xl bg-burgundy-950/80 border border-gold/40 text-center space-y-4">
+          {/* Result & Duo Order */}
+          <div className="mt-7 p-6 rounded-2xl bg-burgundy-950/80 border border-gold/40 text-center space-y-4">
             <div className="inline-flex items-center gap-2 text-xs font-cinzel uppercase tracking-widest text-gold font-bold">
               <Sparkles className="w-4 h-4 text-gold-light" />
-              <span>Résultat de cette Alchimie Impériale</span>
+              <span>{language === 'ar' ? 'نتيجة المزج العطري' : 'Layering Result'}</span>
             </div>
-            
-            <p className="font-cormorant italic text-xl sm:text-2xl text-white max-w-2xl mx-auto">
-              « {currentMusk.layeringEffect} »
+
+            <p className="font-cormorant italic text-lg sm:text-xl text-white max-w-2xl mx-auto">
+              « {disp1.layeringEffect} »
             </p>
 
             <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-6">
               <div>
                 <div className="flex items-center gap-2 justify-center">
                   <span className="text-xs text-champagne/50 line-through">
-                    {currentMusk.price + secondaryMusk.price} €
+                    {currentMusk.price + secondaryMusk.price} {settings.currencySymbol}
                   </span>
                   <span className="font-cinzel text-2xl font-bold text-gold-emboss">
-                    {duoPrice} €
+                    {duoPrice} {settings.currencySymbol}
                   </span>
                 </div>
                 <div className="text-[10px] font-cinzel text-gold-light uppercase tracking-widest">
-                  Coffret Duo Layering (Privilège -30 € inclus)
+                  {language === 'ar' ? 'خصم الثنائي الملكي (-30)' : 'Imperial Duo Privilege (-30)'}
                 </div>
               </div>
 
@@ -176,10 +177,12 @@ export const LayeringRitual: React.FC<LayeringRitualProps> = ({
                   onAddToCart(currentMusk);
                   onAddToCart(secondaryMusk);
                 }}
-                className="px-8 py-3.5 rounded-full bg-gradient-to-r from-gold via-gold-light to-gold text-burgundy-950 font-cinzel text-xs font-bold uppercase tracking-widest hover:scale-105 transition-all shadow-lg shadow-gold/20 flex items-center gap-2"
+                className="px-7 py-3.5 rounded-full bg-gradient-to-r from-gold via-gold-light to-gold text-burgundy-950 font-cinzel text-xs font-bold uppercase tracking-widest hover:scale-105 transition-all shadow-lg shadow-gold/20 flex items-center gap-2"
               >
                 <ShoppingBag className="w-4 h-4" />
-                <span>Commander le Duo Impérial</span>
+                <span>
+                  {language === 'ar' ? 'اطلب الثنائي الملكي' : 'Acquire Imperial Duo'}
+                </span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
