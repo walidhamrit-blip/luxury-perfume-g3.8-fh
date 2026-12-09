@@ -235,11 +235,13 @@ export const FragranceQuiz: React.FC<FragranceQuizProps> = ({
               </button>
 
               <button
+                type="button"
+                disabled={(resultMusk.stock ?? 20) <= 0}
                 onClick={() => {
                   onAddToCart(resultMusk);
                   onClose();
                 }}
-                className="px-8 py-3 rounded-full bg-gradient-to-r from-gold via-gold-light to-gold text-burgundy-950 font-cinzel text-xs font-bold uppercase tracking-widest hover:scale-105 transition-transform flex items-center gap-2 shadow-lg shadow-gold/20"
+                className="px-8 py-3 rounded-full bg-gradient-to-r from-gold via-gold-light to-gold text-burgundy-950 font-cinzel text-xs font-bold uppercase tracking-widest hover:scale-105 transition-transform flex items-center gap-2 shadow-lg shadow-gold/20 disabled:opacity-40 disabled:pointer-events-none"
               >
                 <ShoppingBag className="w-4 h-4" />
                 <span>Acquire This Essence — {formatPrice(resultMusk.price)}</span>

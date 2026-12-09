@@ -13,6 +13,7 @@ interface QuickViewModalProps {
   onClose: () => void;
   onAddToCart: (item: MuskFragrance | CollectionItem) => void;
   onOpenEngravingModal?: (musk: MuskFragrance) => void;
+  cartQtyForItem?: number;
 }
 
 export const QuickViewModal: React.FC<QuickViewModalProps> = ({
@@ -21,6 +22,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
   onClose,
   onAddToCart,
   onOpenEngravingModal,
+  cartQtyForItem = 0,
 }) => {
   const { language, formatPrice } = useStore();
 
@@ -33,7 +35,12 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
   const muskDisp = musk ? getMuskDisplay(musk, language) : null;
   const collDisp = collItem ? getItemDisplay(collItem, language) : null;
 
+  const stock = item.stock ?? 20;
+  const isSoldOut = stock <= 0;
+  const stockLimitReached = !isSoldOut && cartQtyForItem >= stock;
+
   const handleAdd = () => {
+    if (isSoldOut || stockLimitReached) return;
     luxuryAudio.playSpray();
     onAddToCart(item);
     onClose();
@@ -160,11 +167,13 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
                 <div className="flex items-center gap-2">
                   {musk && onOpenEngravingModal && (
                     <button
+                      type="button"
+                      disabled={isSoldOut}
                       onClick={() => {
                         onClose();
                         onOpenEngravingModal(musk);
                       }}
-                      className="p-3 rounded-full glass-panel border border-gold/40 text-gold hover:border-gold hover:text-white transition-all"
+                      className="p-3 rounded-full glass-panel border border-gold/40 text-gold hover:border-gold hover:text-white transition-all disabled:opacity-40 disabled:pointer-events-none"
                       title="24K Gold Engraving"
                     >
                       <Feather className="w-4 h-4" />
@@ -172,11 +181,25 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
                   )}
 
                   <button
+                    type="button"
+                    disabled={isSoldOut || stockLimitReached}
                     onClick={handleAdd}
-                    className="px-5 py-3 rounded-full bg-gradient-to-r from-gold via-gold-light to-gold text-burgundy-950 font-cinzel text-xs font-bold uppercase tracking-wider hover:scale-105 transition-all flex items-center gap-2 shadow-lg shadow-gold/20"
+                    className="px-5 py-3 rounded-full bg-gradient-to-r from-gold via-gold-light to-gold text-burgundy-950 font-cinzel text-xs font-bold uppercase tracking-wider hover:scale-105 transition-all flex items-center gap-2 shadow-lg shadow-gold/20 disabled:opacity-40 disabled:pointer-events-none"
                   >
                     <ShoppingBag className="w-4 h-4" />
-                    <span>{language === 'ar' ? 'أضف للحقيبة' : 'Add to Bag'}</span>
+                    <span>
+                      {isSoldOut
+                        ? language === 'ar'
+                          ? 'نفدت الكمية'
+                          : 'Sold Out'
+                        : stockLimitReached
+                        ? language === 'ar'
+                          ? 'الحد الأقصى'
+                          : 'Max Stock'
+                        : language === 'ar'
+                        ? 'أضف للحقيبة'
+                        : 'Add to Bag'}
+                    </span>
                   </button>
                 </div>
               </div>
@@ -187,6 +210,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
                 arabicName={item.arabicName}
                 price={item.price}
                 volume={item.volume}
+                outOfStock={isSoldOut}
                 variant="full"
               />
             </div>

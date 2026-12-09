@@ -9,17 +9,23 @@ interface DiscoveryModalProps {
   isOpen: boolean;
   onClose: () => void;
   onAddToCart: (item: typeof COLLECTOR_CAROUSEL_SET) => void;
+  cartQtyForSet?: number;
 }
 
 export const DiscoveryModal: React.FC<DiscoveryModalProps> = ({
   isOpen,
   onClose,
   onAddToCart,
+  cartQtyForSet = 0,
 }) => {
   const { language, musks, formatPrice } = useStore();
   if (!isOpen) return null;
 
+  const isSoldOut = COLLECTOR_CAROUSEL_SET.stock <= 0;
+  const stockLimitReached = !isSoldOut && cartQtyForSet >= COLLECTOR_CAROUSEL_SET.stock;
+
   const handleAdd = () => {
+    if (isSoldOut || stockLimitReached) return;
     luxuryAudio.playSpray();
     onAddToCart(COLLECTOR_CAROUSEL_SET);
     onClose();
@@ -129,11 +135,25 @@ export const DiscoveryModal: React.FC<DiscoveryModalProps> = ({
                 </div>
 
                 <button
+                  type="button"
+                  disabled={isSoldOut || stockLimitReached}
                   onClick={handleAdd}
-                  className="px-6 py-3.5 rounded-full bg-gradient-to-r from-gold via-gold-light to-gold text-burgundy-950 font-cinzel text-xs font-bold uppercase tracking-widest hover:scale-105 transition-all shadow-xl shadow-gold/20 flex items-center gap-2"
+                  className="px-6 py-3.5 rounded-full bg-gradient-to-r from-gold via-gold-light to-gold text-burgundy-950 font-cinzel text-xs font-bold uppercase tracking-widest hover:scale-105 transition-all shadow-xl shadow-gold/20 flex items-center gap-2 disabled:opacity-40 disabled:pointer-events-none"
                 >
                   <ShoppingBag className="w-4 h-4" />
-                  <span>{language === 'ar' ? 'أضف للحقيبة' : 'Acquire Set'}</span>
+                  <span>
+                    {isSoldOut
+                      ? language === 'ar'
+                        ? 'نفدت الكمية'
+                        : 'Sold Out'
+                      : stockLimitReached
+                      ? language === 'ar'
+                        ? 'الحد الأقصى'
+                        : 'Max Stock'
+                      : language === 'ar'
+                      ? 'أضف للحقيبة'
+                      : 'Acquire Set'}
+                  </span>
                 </button>
               </div>
 
@@ -142,6 +162,7 @@ export const DiscoveryModal: React.FC<DiscoveryModalProps> = ({
                 arabicName={COLLECTOR_CAROUSEL_SET.arabicName}
                 price={COLLECTOR_CAROUSEL_SET.price}
                 volume={COLLECTOR_CAROUSEL_SET.volume}
+                outOfStock={isSoldOut}
                 variant="full"
               />
             </div>

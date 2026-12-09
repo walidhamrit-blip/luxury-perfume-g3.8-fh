@@ -13,6 +13,7 @@ interface ProductCatalogProps {
   onAddToCart: (item: MuskFragrance | CollectionItem | typeof COLLECTOR_CAROUSEL_SET) => void;
   onOpenEngravingModal: (musk: MuskFragrance) => void;
   onQuickView: (item: MuskFragrance | CollectionItem) => void;
+  getCartQtyForId: (id: string) => number;
 }
 
 export const ProductCatalog: React.FC<ProductCatalogProps> = ({
@@ -20,6 +21,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
   onAddToCart,
   onOpenEngravingModal,
   onQuickView,
+  getCartQtyForId,
 }) => {
   const { language, musks, collections, formatPrice } = useStore();
   const [activeCategory, setActiveCategory] = useState<string>('all');
@@ -247,6 +249,9 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
           {/* 1. Extended Beauty & Perfumery Collections FIRST when viewing specific beauty category, or alongside Musks */}
           {sortedExtended.map((item) => {
             const disp = getItemDisplay(item, language);
+            const stock = item.stock ?? 20;
+            const isSoldOut = stock <= 0;
+            const stockLimitReached = !isSoldOut && getCartQtyForId(item.id) >= stock;
             return (
               <div
                 key={item.id}
@@ -254,8 +259,14 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
               >
                 {/* Badge */}
                 <div className="absolute top-4 right-4 z-20">
-                  <span className="text-[9px] font-cinzel uppercase bg-burgundy-950/90 border border-gold/45 text-gold px-2.5 py-1 rounded-full shadow-md backdrop-blur-md">
-                    {disp.tag}
+                  <span
+                    className={`text-[9px] font-cinzel uppercase px-2.5 py-1 rounded-full shadow-md backdrop-blur-md border ${
+                      isSoldOut
+                        ? 'bg-rose-950/95 border-rose-500/60 text-rose-300 font-bold'
+                        : 'bg-burgundy-950/90 border-gold/45 text-gold'
+                    }`}
+                  >
+                    {isSoldOut ? (language === 'ar' ? 'نفدت الكمية' : 'Sold Out') : disp.tag}
                   </span>
                 </div>
 
@@ -357,11 +368,25 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                       </button>
 
                       <button
+                        type="button"
+                        disabled={isSoldOut || stockLimitReached}
                         onClick={() => onAddToCart(item)}
-                        className="px-3.5 py-2 rounded-full bg-gold/20 hover:bg-gold text-gold hover:text-burgundy-950 border border-gold/45 font-cinzel text-[10px] font-bold uppercase tracking-wider transition-all shadow-md flex items-center gap-1"
+                        className="px-3.5 py-2 rounded-full bg-gold/20 hover:bg-gold text-gold hover:text-burgundy-950 border border-gold/45 font-cinzel text-[10px] font-bold uppercase tracking-wider transition-all shadow-md flex items-center gap-1 disabled:opacity-40 disabled:pointer-events-none"
                       >
                         <Plus className="w-3.5 h-3.5" />
-                        <span>{language === 'ar' ? 'أضف' : 'Add'}</span>
+                        <span>
+                          {isSoldOut
+                            ? language === 'ar'
+                              ? 'نفد'
+                              : 'Sold Out'
+                            : stockLimitReached
+                            ? language === 'ar'
+                              ? 'الحد الأقصى'
+                              : 'Max'
+                            : language === 'ar'
+                            ? 'أضف'
+                            : 'Add'}
+                        </span>
                       </button>
                     </div>
                   </div>
@@ -372,6 +397,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                     arabicName={item.arabicName}
                     price={item.price}
                     volume={item.volume}
+                    outOfStock={isSoldOut}
                     variant="card"
                   />
                 </div>
@@ -382,6 +408,9 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
           {/* 2. IBRAQ 12 Musks */}
           {sortedMusks.map((musk) => {
             const disp = getMuskDisplay(musk, language);
+            const stock = musk.stock ?? 20;
+            const isSoldOut = stock <= 0;
+            const stockLimitReached = !isSoldOut && getCartQtyForId(musk.id) >= stock;
             return (
               <div
                 key={musk.id}
@@ -389,8 +418,14 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
               >
                 {/* Badge */}
                 <div className="absolute top-4 right-4 z-20">
-                  <span className="text-[9px] font-cinzel uppercase bg-burgundy-950/90 border border-gold/40 text-gold px-2.5 py-1 rounded-full shadow-md">
-                    {disp.badge}
+                  <span
+                    className={`text-[9px] font-cinzel uppercase px-2.5 py-1 rounded-full shadow-md border ${
+                      isSoldOut
+                        ? 'bg-rose-950/95 border-rose-500/60 text-rose-300 font-bold'
+                        : 'bg-burgundy-950/90 border-gold/40 text-gold'
+                    }`}
+                  >
+                    {isSoldOut ? (language === 'ar' ? 'نفدت الكمية' : 'Sold Out') : disp.badge}
                   </span>
                 </div>
 
@@ -475,20 +510,36 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                       </button>
 
                       <button
+                        type="button"
+                        disabled={isSoldOut}
                         onClick={() => onOpenEngravingModal(musk)}
-                        className="p-2 rounded-full glass-panel border border-gold/30 text-gold hover:border-gold hover:text-white transition-all"
+                        className="p-2 rounded-full glass-panel border border-gold/30 text-gold hover:border-gold hover:text-white transition-all disabled:opacity-40 disabled:pointer-events-none"
                         title="24K Gold Engraving"
                       >
                         <Feather className="w-3.5 h-3.5" />
                       </button>
 
                       <button
+                        type="button"
+                        disabled={isSoldOut || stockLimitReached}
                         onClick={() => onAddToCart(musk)}
-                        className="px-3 py-2 rounded-full bg-gold/20 hover:bg-gold text-gold hover:text-burgundy-950 border border-gold/45 font-cinzel text-[10px] font-bold uppercase tracking-wider transition-all shadow-md flex items-center gap-1"
+                        className="px-3 py-2 rounded-full bg-gold/20 hover:bg-gold text-gold hover:text-burgundy-950 border border-gold/45 font-cinzel text-[10px] font-bold uppercase tracking-wider transition-all shadow-md flex items-center gap-1 disabled:opacity-40 disabled:pointer-events-none"
                         title="Add to Bag"
                       >
                         <Plus className="w-3.5 h-3.5" />
-                        <span>{language === 'ar' ? 'أضف' : 'Add'}</span>
+                        <span>
+                          {isSoldOut
+                            ? language === 'ar'
+                              ? 'نفد'
+                              : 'Sold Out'
+                            : stockLimitReached
+                            ? language === 'ar'
+                              ? 'الحد الأقصى'
+                              : 'Max'
+                            : language === 'ar'
+                            ? 'أضف'
+                            : 'Add'}
+                        </span>
                       </button>
                     </div>
                   </div>
@@ -499,6 +550,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                     arabicName={musk.arabicName}
                     price={musk.price}
                     volume={musk.volume}
+                    outOfStock={isSoldOut}
                     variant="card"
                   />
                 </div>

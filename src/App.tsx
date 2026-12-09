@@ -77,34 +77,84 @@ const BoutiqueShell: React.FC = () => {
     }
   };
 
-  // Add Item to Cart
+  const getCartQtyForId = (id: string): number =>
+    cart.filter((c) => c.id === id).reduce((sum, c) => sum + c.quantity, 0);
+
+  // Add Item to Cart with strict stock check
   const handleAddToCart = (
     item: PurchasableItem,
     engravingText: string = '',
     ribbonColor: string = ''
   ) => {
+    const availableStock = item.stock ?? 20;
+    const currentQty = getCartQtyForId(item.id);
+    if (availableStock <= 0 || currentQty >= availableStock) {
+      return;
+    }
+
     luxuryAudio.playSpray();
 
     const isCollector = isCollectorSet(item);
     const isMusk = isMuskFragrance(item);
 
-    const newItem: CartItem = {
-      cartId: Date.now() + Math.random(),
-      id: item.id,
-      name: item.name,
-      nameEn: item.nameEn,
-      price: item.price,
-      volume: item.volume,
-      image: item.image,
-      colorHex: isMusk ? item.colorHex : undefined,
-      arabicName: item.arabicName,
-      engraving: engravingText,
-      ribbonColor: ribbonColor,
-      isCollectorSet: isCollector,
-    };
+    setCart((prev) => {
+      const existingIndex = prev.findIndex(
+        (line) =>
+          line.id === item.id &&
+          (line.engraving || '') === engravingText &&
+          (line.ribbonColor || '') === ribbonColor
+      );
 
-    setCart((prev) => [...prev, newItem]);
+      if (existingIndex !== -1) {
+        const existing = prev[existingIndex];
+        if (existing.quantity >= availableStock) return prev;
+        const next = [...prev];
+        next[existingIndex] = {
+          ...existing,
+          quantity: Math.min(availableStock, existing.quantity + 1),
+          maxStock: availableStock,
+        };
+        return next;
+      }
+
+      const newItem: CartItem = {
+        cartId: Date.now() + Math.random(),
+        id: item.id,
+        name: item.name,
+        nameEn: item.nameEn,
+        price: item.price,
+        quantity: 1,
+        maxStock: availableStock,
+        volume: item.volume,
+        image: item.image,
+        colorHex: isMusk ? item.colorHex : undefined,
+        arabicName: item.arabicName,
+        engraving: engravingText,
+        ribbonColor: ribbonColor,
+        isCollectorSet: isCollector,
+      };
+
+      return [...prev, newItem];
+    });
+
     setIsCartOpen(true);
+  };
+
+  const handleUpdateQuantity = (cartId: number, delta: number) => {
+    setCart((prev) =>
+      prev
+        .map((line) => {
+          if (line.cartId !== cartId) return line;
+          const max = line.maxStock ?? 20;
+          const totalOtherSameProduct = prev
+            .filter((other) => other.id === line.id && other.cartId !== cartId)
+            .reduce((s, o) => s + o.quantity, 0);
+          const maxAllowedForLine = Math.max(0, max - totalOtherSameProduct);
+          const nextQty = Math.min(maxAllowedForLine, line.quantity + delta);
+          return { ...line, quantity: nextQty };
+        })
+        .filter((line) => line.quantity > 0)
+    );
   };
 
   const handleRemoveFromCart = (cartId: number) => {
@@ -167,6 +217,11 @@ const BoutiqueShell: React.FC = () => {
     },
   ];
 
+  const totalCartUnits = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const heroSoldOut = (selectedMusk.stock ?? 20) <= 0;
+  const heroStockLimit = !heroSoldOut && getCartQtyForId(selectedMusk.id) >= (selectedMusk.stock ?? 20);
+  const collectorSoldOut = COLLECTOR_CAROUSEL_SET.stock <= 0;
+
   return (
     <div className="relative min-h-screen text-[#ece3ce] selection:bg-[#d4af37] selection:text-[#0e0205] overflow-x-hidden">
       
@@ -184,7 +239,7 @@ const BoutiqueShell: React.FC = () => {
 
       {/* 2. STICKY HAUTE PARFUMERIE & BOUTIQUE NAVIGATION */}
       <Navbar
-        cartCount={cart.length}
+        cartCount={totalCartUnits}
         onOpenCart={() => setIsCartOpen(true)}
         onOpenQuiz={() => setIsQuizOpen(true)}
         onOpenDiscoveryModal={() => setIsDiscoveryModalOpen(true)}
@@ -315,12 +370,22 @@ const BoutiqueShell: React.FC = () => {
                   </div>
 
                   <button
+                    type="button"
+                    disabled={heroSoldOut || heroStockLimit}
                     onClick={() => handleAddToCart(selectedMusk)}
-                    className="flex-1 min-w-[180px] py-3.5 px-5 rounded-full bg-gradient-to-r from-gold via-gold-light to-gold text-burgundy-950 font-cinzel text-xs uppercase tracking-[0.2em] font-bold shadow-[0_10px_30px_rgba(212,175,55,0.35)] hover:shadow-[0_15px_40px_rgba(212,175,55,0.55)] transition-all duration-300 hover:scale-[1.02] flex items-center justify-center gap-2"
+                    className="flex-1 min-w-[180px] py-3.5 px-5 rounded-full bg-gradient-to-r from-gold via-gold-light to-gold text-burgundy-950 font-cinzel text-xs uppercase tracking-[0.2em] font-bold shadow-[0_10px_30px_rgba(212,175,55,0.35)] hover:shadow-[0_15px_40px_rgba(212,175,55,0.55)] transition-all duration-300 hover:scale-[1.02] flex items-center justify-center gap-2 disabled:opacity-40 disabled:pointer-events-none"
                   >
                     <ShoppingBag className="w-4 h-4" />
                     <span>
-                      {language === 'ar'
+                      {heroSoldOut
+                        ? language === 'ar'
+                          ? 'نفدت الكمية'
+                          : 'Sold Out'
+                        : heroStockLimit
+                        ? language === 'ar'
+                          ? 'الحد الأقصى'
+                          : 'Max Stock'
+                        : language === 'ar'
                         ? 'أضف إلى الحقيبة'
                         : language === 'en'
                         ? 'Acquire Flacon'
@@ -329,8 +394,10 @@ const BoutiqueShell: React.FC = () => {
                   </button>
 
                   <button
+                    type="button"
+                    disabled={heroSoldOut}
                     onClick={() => setEngravingMusk(selectedMusk)}
-                    className="p-3.5 rounded-full glass-panel-glow border border-gold/40 text-gold hover:border-gold hover:text-white transition-all shadow-md"
+                    className="p-3.5 rounded-full glass-panel-glow border border-gold/40 text-gold hover:border-gold hover:text-white transition-all shadow-md disabled:opacity-40 disabled:pointer-events-none"
                     title="24K Gold Engraving"
                   >
                     <Feather className="w-4 h-4" />
@@ -343,6 +410,7 @@ const BoutiqueShell: React.FC = () => {
                   arabicName={selectedMusk.arabicName}
                   price={selectedMusk.price}
                   volume={selectedMusk.volume}
+                  outOfStock={heroSoldOut}
                   variant="hero"
                   className="w-full"
                 />
@@ -524,6 +592,7 @@ const BoutiqueShell: React.FC = () => {
           onAddToCart={(item) => handleAddToCart(item)}
           onOpenEngravingModal={(musk) => setEngravingMusk(musk)}
           onQuickView={(item) => setQuickViewItem(item)}
+          getCartQtyForId={getCartQtyForId}
         />
 
         {/* ============================================================ */}
@@ -622,11 +691,24 @@ const BoutiqueShell: React.FC = () => {
                       </span>
                     </div>
                     <button
+                      type="button"
+                      disabled={
+                        collectorSoldOut ||
+                        getCartQtyForId(COLLECTOR_CAROUSEL_SET.id) >= COLLECTOR_CAROUSEL_SET.stock
+                      }
                       onClick={() => handleAddToCart(COLLECTOR_CAROUSEL_SET)}
-                      className="flex-1 px-6 py-4 bg-gradient-to-r from-gold via-gold-light to-gold text-burgundy-950 font-cinzel text-xs font-bold uppercase tracking-[0.18em] rounded-full hover:scale-105 transition-all shadow-lg shadow-gold/20 flex items-center justify-center gap-2"
+                      className="flex-1 px-6 py-4 bg-gradient-to-r from-gold via-gold-light to-gold text-burgundy-950 font-cinzel text-xs font-bold uppercase tracking-[0.18em] rounded-full hover:scale-105 transition-all shadow-lg shadow-gold/20 flex items-center justify-center gap-2 disabled:opacity-40 disabled:pointer-events-none"
                     >
                       <ShoppingBag className="w-4 h-4" />
-                      <span>{language === 'ar' ? 'اطلب الصندوق' : 'Order Coffret'}</span>
+                      <span>
+                        {collectorSoldOut
+                          ? language === 'ar'
+                            ? 'نفدت الكمية'
+                            : 'Sold Out'
+                          : language === 'ar'
+                          ? 'اطلب الصندوق'
+                          : 'Order Coffret'}
+                      </span>
                     </button>
                   </div>
 
@@ -635,6 +717,7 @@ const BoutiqueShell: React.FC = () => {
                     arabicName={COLLECTOR_CAROUSEL_SET.arabicName}
                     price={COLLECTOR_CAROUSEL_SET.price}
                     volume={COLLECTOR_CAROUSEL_SET.volume}
+                    outOfStock={collectorSoldOut}
                     variant="hero"
                     className="w-full"
                   />
@@ -735,6 +818,7 @@ const BoutiqueShell: React.FC = () => {
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
         cart={cart}
+        onUpdateQuantity={handleUpdateQuantity}
         onRemoveItem={handleRemoveFromCart}
         onClearCart={handleClearCart}
       />
@@ -763,6 +847,7 @@ const BoutiqueShell: React.FC = () => {
         isOpen={isDiscoveryModalOpen}
         onClose={() => setIsDiscoveryModalOpen(false)}
         onAddToCart={(item) => handleAddToCart(item)}
+        cartQtyForSet={getCartQtyForId(COLLECTOR_CAROUSEL_SET.id)}
       />
 
       <QuickViewModal
@@ -771,6 +856,7 @@ const BoutiqueShell: React.FC = () => {
         onClose={() => setQuickViewItem(null)}
         onAddToCart={(item) => handleAddToCart(item)}
         onOpenEngravingModal={(musk) => setEngravingMusk(musk)}
+        cartQtyForItem={quickViewItem ? getCartQtyForId(quickViewItem.id) : 0}
       />
 
       <PrivateConciergeModal

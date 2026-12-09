@@ -1,5 +1,16 @@
 import React, { useState } from 'react';
-import { ShoppingBag, X, Trash2, Gift, Sparkles, ShieldCheck, Check, MessageCircle } from 'lucide-react';
+import {
+  ShoppingBag,
+  X,
+  Trash2,
+  Gift,
+  Sparkles,
+  ShieldCheck,
+  Check,
+  MessageCircle,
+  Plus,
+  Minus,
+} from 'lucide-react';
 import { CartItem } from '../types';
 import { luxuryAudio } from '../services/audio';
 import { useStore } from '../context/StoreContext';
@@ -8,6 +19,7 @@ interface CartDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   cart: CartItem[];
+  onUpdateQuantity: (cartId: number, delta: number) => void;
   onRemoveItem: (cartId: number) => void;
   onClearCart: () => void;
 }
@@ -16,6 +28,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   isOpen,
   onClose,
   cart,
+  onUpdateQuantity,
   onRemoveItem,
   onClearCart,
 }) => {
@@ -29,7 +42,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
   if (!isOpen) return null;
 
-  const totalAmount = cart.reduce((sum, item) => sum + item.price, 0);
+  const totalAmount = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const totalItemUnits = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   const toggleSample = (id: string) => {
     luxuryAudio.playChime(1.3);
@@ -53,9 +67,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         customerCity: customerCity || 'Tripoli',
         items: cart.map((c) => ({
           id: c.id,
-          name: c.nameEn || c.name,
+          name: `${c.quantity}x ${c.nameEn || c.name}`,
           arabicName: c.arabicName,
-          price: c.price,
+          price: c.price * c.quantity,
           engraving: c.engraving,
         })),
         total: totalAmount,
@@ -75,9 +89,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       customerCity: customerCity || 'WhatsApp Direct',
       items: cart.map((c) => ({
         id: c.id,
-        name: c.nameEn || c.name,
+        name: `${c.quantity}x ${c.nameEn || c.name}`,
         arabicName: c.arabicName,
-        price: c.price,
+        price: c.price * c.quantity,
         engraving: c.engraving,
       })),
       total: totalAmount,
@@ -97,6 +111,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       name: c.nameEn || c.name,
       arabicName: c.arabicName,
       price: c.price,
+      quantity: c.quantity,
       engraving: c.engraving,
     })),
     totalAmount
@@ -125,7 +140,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     {language === 'ar' ? 'حقيبة التسوق الملكية' : 'Royal Shopping Bag'}
                   </h3>
                   <div className="text-[10px] text-champagne/60 font-cinzel" dir="ltr">
-                    LA DOLCE MAISON • {cart.length} {cart.length <= 1 ? 'Item' : 'Items'}
+                    LA DOLCE MAISON • {totalItemUnits} {totalItemUnits === 1 ? 'Item' : 'Items'}
                   </div>
                 </div>
               </div>
@@ -178,59 +193,87 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       </p>
                     </div>
                   ) : (
-                    cart.map((item) => (
-                      <div key={item.cartId} className="py-3.5 flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-3">
-                          <div className="w-12 h-14 rounded-lg bg-burgundy-900/80 border border-gold/30 flex items-center justify-center p-1 flex-shrink-0 relative overflow-hidden">
-                            {item.image ? (
-                              <img
-                                src={item.image}
-                                alt={item.name}
-                                width={120}
-                                height={140}
-                                loading="lazy"
-                                decoding="async"
-                                className="w-full h-full object-cover rounded"
-                              />
-                            ) : item.colorHex ? (
-                              <div
-                                className="w-4 h-8 rounded-sm shadow-sm"
-                                style={{ backgroundColor: item.colorHex }}
-                              />
-                            ) : null}
-                          </div>
-                          <div>
-                            <h4 className="font-cinzel text-xs text-white font-bold line-clamp-1">
-                              {item.nameEn || item.name}
-                            </h4>
-                            {item.arabicName && (
-                              <div className="font-arabic-ui text-xs text-gold-light/90">
-                                {item.arabicName}
-                              </div>
-                            )}
-                            <div className="text-xs text-gold-emboss font-semibold">
-                              {formatPrice(item.price)}{' '}
-                              <span className="text-[10px] text-champagne/50">({item.volume})</span>
-                            </div>
-                            {item.engraving && (
-                              <div className="text-[10px] text-gold-light italic">
-                                ✦ Engraving: « {item.engraving} »
-                              </div>
-                            )}
-                          </div>
-                        </div>
-
-                        <button
-                          onClick={() => {
-                            luxuryAudio.playChime(0.9);
-                            onRemoveItem(item.cartId);
-                          }}
-                          className="text-champagne/40 hover:text-rose-400 p-1.5 transition-colors"
+                    cart.map((item) => {
+                      const maxStock = item.maxStock ?? 20;
+                      const canIncrement = item.quantity < maxStock;
+                      return (
+                        <div
+                          key={item.cartId}
+                          className="py-3.5 flex items-center justify-between gap-3"
                         >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    ))
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div className="w-12 h-14 rounded-lg bg-burgundy-900/80 border border-gold/30 flex items-center justify-center p-1 flex-shrink-0 relative overflow-hidden">
+                              {item.image ? (
+                                <img
+                                  src={item.image}
+                                  alt={item.name}
+                                  width={120}
+                                  height={140}
+                                  loading="lazy"
+                                  decoding="async"
+                                  className="w-full h-full object-cover rounded"
+                                />
+                              ) : item.colorHex ? (
+                                <div
+                                  className="w-4 h-8 rounded-sm shadow-sm"
+                                  style={{ backgroundColor: item.colorHex }}
+                                />
+                              ) : null}
+                            </div>
+                            <div className="min-w-0">
+                              <h4 className="font-cinzel text-xs text-white font-bold line-clamp-1">
+                                {item.nameEn || item.name}
+                              </h4>
+                              {item.arabicName && (
+                                <div className="font-arabic-ui text-xs text-gold-light/90">
+                                  {item.arabicName}
+                                </div>
+                              )}
+                              <div className="text-xs text-gold-emboss font-semibold">
+                                {formatPrice(item.price * item.quantity)}{' '}
+                                <span className="text-[10px] text-champagne/50">({item.volume})</span>
+                              </div>
+                              {item.engraving && (
+                                <div className="text-[10px] text-gold-light italic">
+                                  ✦ {item.engraving}
+                                </div>
+                              )}
+                              <div className="flex items-center gap-2 mt-1.5" dir="ltr">
+                                <button
+                                  type="button"
+                                  onClick={() => onUpdateQuantity(item.cartId, -1)}
+                                  className="w-6 h-6 rounded-full border border-gold/35 flex items-center justify-center text-gold hover:bg-gold/20"
+                                >
+                                  <Minus className="w-3 h-3" />
+                                </button>
+                                <span className="text-xs font-cinzel text-white font-bold min-w-[18px] text-center">
+                                  {item.quantity}
+                                </span>
+                                <button
+                                  type="button"
+                                  disabled={!canIncrement}
+                                  onClick={() => onUpdateQuantity(item.cartId, 1)}
+                                  className="w-6 h-6 rounded-full border border-gold/35 flex items-center justify-center text-gold hover:bg-gold/20 disabled:opacity-30 disabled:pointer-events-none"
+                                >
+                                  <Plus className="w-3 h-3" />
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              luxuryAudio.playChime(0.9);
+                              onRemoveItem(item.cartId);
+                            }}
+                            className="text-champagne/40 hover:text-rose-400 p-1.5 transition-colors"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      );
+                    })
                   )}
                 </div>
 

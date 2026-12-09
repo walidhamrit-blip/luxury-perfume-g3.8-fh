@@ -203,11 +203,21 @@ export const CircularCarousel: React.FC<CircularCarouselProps> = ({
                 </div>
 
                 <button
+                  type="button"
+                  disabled={(currentMusk.stock ?? 20) <= 0}
                   onClick={() => onAddToCart(currentMusk)}
-                  className="mt-2 px-3.5 py-1.5 bg-gradient-to-r from-gold via-gold-light to-gold text-burgundy-950 font-cinzel text-[10px] font-bold uppercase tracking-wider rounded-full hover:scale-105 transition-transform flex items-center gap-1 shadow-md"
+                  className="mt-2 px-3.5 py-1.5 bg-gradient-to-r from-gold via-gold-light to-gold text-burgundy-950 font-cinzel text-[10px] font-bold uppercase tracking-wider rounded-full hover:scale-105 transition-transform flex items-center gap-1 shadow-md disabled:opacity-40 disabled:pointer-events-none"
                 >
                   <ShoppingBag className="w-3 h-3" />
-                  <span>{language === 'ar' ? 'أضف للحقيبة' : 'Acquire'}</span>
+                  <span>
+                    {(currentMusk.stock ?? 20) <= 0
+                      ? language === 'ar'
+                        ? 'نفد'
+                        : 'Sold Out'
+                      : language === 'ar'
+                      ? 'أضف للحقيبة'
+                      : 'Acquire'}
+                  </span>
                 </button>
               </div>
 
@@ -307,16 +317,28 @@ export const CircularCarousel: React.FC<CircularCarouselProps> = ({
                   </div>
 
                   <button
+                    type="button"
+                    disabled={(currentMusk.stock ?? 20) <= 0}
                     onClick={() => onAddToCart(currentMusk)}
-                    className="px-5 py-3 rounded-full bg-gradient-to-r from-gold via-gold-light to-gold text-burgundy-950 font-cinzel text-xs uppercase tracking-wider font-bold hover:scale-105 transition-all flex items-center gap-2 shadow-lg shadow-gold/20"
+                    className="px-5 py-3 rounded-full bg-gradient-to-r from-gold via-gold-light to-gold text-burgundy-950 font-cinzel text-xs uppercase tracking-wider font-bold hover:scale-105 transition-all flex items-center gap-2 shadow-lg shadow-gold/20 disabled:opacity-40 disabled:pointer-events-none"
                   >
                     <ShoppingBag className="w-4 h-4" />
-                    <span>{language === 'ar' ? 'أضف للحقيبة' : 'Add to Bag'}</span>
+                    <span>
+                      {(currentMusk.stock ?? 20) <= 0
+                        ? language === 'ar'
+                          ? 'نفدت الكمية'
+                          : 'Sold Out'
+                        : language === 'ar'
+                        ? 'أضف للحقيبة'
+                        : 'Add to Bag'}
+                    </span>
                   </button>
 
                   <button
+                    type="button"
+                    disabled={(currentMusk.stock ?? 20) <= 0}
                     onClick={() => onOpenEngravingModal(currentMusk)}
-                    className="p-3 rounded-full glass-panel border border-gold/40 text-gold hover:border-gold hover:text-white transition-all"
+                    className="p-3 rounded-full glass-panel border border-gold/40 text-gold hover:border-gold hover:text-white transition-all disabled:opacity-40 disabled:pointer-events-none"
                     title="24K Gold Engraving"
                   >
                     <Feather className="w-4 h-4" />
@@ -329,6 +351,7 @@ export const CircularCarousel: React.FC<CircularCarouselProps> = ({
                   arabicName={currentMusk.arabicName}
                   price={currentMusk.price}
                   volume={currentMusk.volume}
+                  outOfStock={(currentMusk.stock ?? 20) <= 0}
                   variant="card"
                 />
               </div>

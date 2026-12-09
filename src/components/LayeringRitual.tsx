@@ -175,11 +175,13 @@ export const LayeringRitual: React.FC<LayeringRitualProps> = ({
               </div>
 
               <button
+                type="button"
+                disabled={(currentMusk.stock ?? 20) <= 0 || (secondaryMusk.stock ?? 20) <= 0}
                 onClick={() => {
                   onAddToCart(currentMusk);
                   onAddToCart(secondaryMusk);
                 }}
-                className="px-7 py-3.5 rounded-full bg-gradient-to-r from-gold via-gold-light to-gold text-burgundy-950 font-cinzel text-xs font-bold uppercase tracking-widest hover:scale-105 transition-all shadow-lg shadow-gold/20 flex items-center gap-2"
+                className="px-7 py-3.5 rounded-full bg-gradient-to-r from-gold via-gold-light to-gold text-burgundy-950 font-cinzel text-xs font-bold uppercase tracking-widest hover:scale-105 transition-all shadow-lg shadow-gold/20 flex items-center gap-2 disabled:opacity-40 disabled:pointer-events-none"
               >
                 <ShoppingBag className="w-4 h-4" />
                 <span>

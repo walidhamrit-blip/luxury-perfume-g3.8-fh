@@ -121,7 +121,9 @@ export interface CartItem {
   id: string;
   name: string;
   nameEn?: string;
-  price: number;
+  price: number; // base price in EUR
+  quantity: number;
+  maxStock?: number;
   volume: string;
   image?: string;
   engraving?: string;
