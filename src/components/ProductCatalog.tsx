@@ -351,6 +351,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                   </div>
 
                   <WhatsAppProductButton
+                    productId={item.id}
                     productName={item.nameEn}
                     arabicName={item.arabicName}
                     price={item.price}
@@ -520,6 +521,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                   </div>
 
                   <WhatsAppProductButton
+                    productId={musk.id}
                     productName={musk.nameEn}
                     arabicName={musk.arabicName}
                     price={musk.price}

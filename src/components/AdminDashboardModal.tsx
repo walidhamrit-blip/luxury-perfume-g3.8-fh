@@ -16,6 +16,8 @@ import {
   Check,
   TrendingUp,
   Layers,
+  Upload,
+  Loader2,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { BeautyCategorySlug, CollectionItem, CurrencyCode, MuskFragrance } from '../types';
@@ -163,6 +165,8 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({ isOpen
   const [editingItem, setEditingItem] = useState<CollectionItem | null>(null);
   const [showAddForm, setShowAddForm] = useState(false);
   const [copiedSql, setCopiedSql] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const [formState, setFormState] = useState({
     category: 'maquillage' as BeautyCategorySlug,
@@ -279,6 +283,55 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({ isOpen
     navigator.clipboard.writeText(SQL_SCHEMA_SNIPPET);
     setCopiedSql(true);
     setTimeout(() => setCopiedSql(false), 2000);
+  };
+
+  const handleImageFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingImage(true);
+    setUploadError(null);
+
+    try {
+      const base64 = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || '');
+          const commaIdx = result.indexOf(',');
+          resolve(commaIdx !== -1 ? result.slice(commaIdx + 1) : result);
+        };
+        reader.onerror = () => reject(new Error('Read error'));
+        reader.readAsDataURL(file);
+      });
+
+      const res = await fetch('/api/admin/upload', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          filename: file.name,
+          contentType: file.type || 'image/webp',
+          dataBase64: base64,
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data?.url) {
+        setFormState((prev) => ({ ...prev, image: data.url }));
+      } else {
+        setUploadError(
+          data?.error ||
+            t(
+              language,
+              'Upload unavailable (configure BLOB_READ_WRITE_TOKEN on Vercel).',
+              'تعذر رفع الصورة (يرجى ضبط BLOB_READ_WRITE_TOKEN).'
+            )
+        );
+      }
+    } catch {
+      setUploadError(t(language, 'Image upload failed.', 'فشل رفع الصورة.'));
+    } finally {
+      setUploadingImage(false);
+    }
   };
 
   return (
@@ -676,17 +729,43 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({ isOpen
                         <label className="text-[10px] font-cinzel uppercase text-gold block mb-1">
                           {t(language, 'High-Resolution Visual', 'صورة المنتج عالية الدقة')}
                         </label>
-                        <select
-                          value={formState.image}
-                          onChange={(e) => setFormState({ ...formState, image: e.target.value })}
-                          className="w-full bg-burgundy-950 border border-gold/35 rounded-xl px-3 py-2 text-xs text-white"
-                        >
-                          {PRESET_IMAGES.map((img) => (
-                            <option key={img.url} value={img.url}>
-                              {language === 'ar' ? img.labelAr : img.labelEn}
-                            </option>
-                          ))}
-                        </select>
+                        <div className="space-y-1.5">
+                          <select
+                            value={formState.image}
+                            onChange={(e) => setFormState({ ...formState, image: e.target.value })}
+                            className="w-full bg-burgundy-950 border border-gold/35 rounded-xl px-3 py-2 text-xs text-white"
+                          >
+                            {PRESET_IMAGES.map((img) => (
+                              <option key={img.url} value={img.url}>
+                                {language === 'ar' ? img.labelAr : img.labelEn}
+                              </option>
+                            ))}
+                            {!PRESET_IMAGES.some((p) => p.url === formState.image) && (
+                              <option value={formState.image}>
+                                {t(language, 'Uploaded Custom Image', 'صورة مرفوعة مخصصة')}
+                              </option>
+                            )}
+                          </select>
+                          <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gold/40 text-[10px] font-cinzel uppercase text-gold hover:bg-gold/15 cursor-pointer">
+                            {uploadingImage ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            ) : (
+                              <Upload className="w-3.5 h-3.5" />
+                            )}
+                            <span>
+                              {t(language, 'Upload Image (Vercel Blob)', 'رفع صورة سحابية')}
+                            </span>
+                            <input
+                              type="file"
+                              accept="image/webp,image/jpeg,image/png"
+                              onChange={(e) => void handleImageFileUpload(e)}
+                              className="hidden"
+                            />
+                          </label>
+                          {uploadError && (
+                            <p className="text-[10px] text-rose-300">{uploadError}</p>
+                          )}
+                        </div>
                       </div>
                     </div>
 

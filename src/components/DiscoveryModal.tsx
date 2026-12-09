@@ -173,6 +173,7 @@ export const DiscoveryModal: React.FC<DiscoveryModalProps> = ({
               </div>
 
               <WhatsAppProductButton
+                productId={COLLECTOR_CAROUSEL_SET.id}
                 productName={COLLECTOR_CAROUSEL_SET.nameEn}
                 arabicName={COLLECTOR_CAROUSEL_SET.arabicName}
                 price={COLLECTOR_CAROUSEL_SET.price}

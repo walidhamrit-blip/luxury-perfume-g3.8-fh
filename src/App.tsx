@@ -436,6 +436,7 @@ const BoutiqueShell: React.FC = () => {
                 </div>
 
                 <WhatsAppProductButton
+                  productId={selectedMusk.id}
                   productName={selectedMusk.nameEn}
                   arabicName={selectedMusk.arabicName}
                   price={selectedMusk.price}
@@ -751,6 +752,7 @@ const BoutiqueShell: React.FC = () => {
                   </div>
 
                   <WhatsAppProductButton
+                    productId={COLLECTOR_CAROUSEL_SET.id}
                     productName={COLLECTOR_CAROUSEL_SET.nameEn}
                     arabicName={COLLECTOR_CAROUSEL_SET.arabicName}
                     price={COLLECTOR_CAROUSEL_SET.price}

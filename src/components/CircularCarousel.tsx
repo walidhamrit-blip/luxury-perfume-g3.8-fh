@@ -351,6 +351,7 @@ export const CircularCarousel: React.FC<CircularCarouselProps> = ({
 
                 {/* WhatsApp Product Order */}
                 <WhatsAppProductButton
+                  productId={currentMusk.id}
                   productName={currentMusk.nameEn}
                   arabicName={currentMusk.arabicName}
                   price={currentMusk.price}

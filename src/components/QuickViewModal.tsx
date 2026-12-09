@@ -216,6 +216,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
               </div>
 
               <WhatsAppProductButton
+                productId={item.id}
                 productName={item.nameEn}
                 arabicName={item.arabicName}
                 price={item.price}

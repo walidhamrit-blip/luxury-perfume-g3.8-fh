@@ -28,9 +28,25 @@ export const PrivateConciergeModal: React.FC<PrivateConciergeModalProps> = ({
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     luxuryAudio.playKeyholeUnlock();
+    try {
+      await fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullName: formData.name,
+          email: formData.email,
+          phone: formData.phone,
+          preferredSalon: formData.salon,
+          consultationType: formData.interest,
+          message: formData.message,
+        }),
+      });
+    } catch {
+      // ignore offline in local dev
+    }
     setSubmitted(true);
   };
 

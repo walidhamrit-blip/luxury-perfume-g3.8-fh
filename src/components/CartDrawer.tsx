@@ -10,6 +10,7 @@ import {
   MessageCircle,
   Plus,
   Minus,
+  Loader2,
 } from 'lucide-react';
 import { CartItem } from '../types';
 import { luxuryAudio } from '../services/audio';
@@ -34,12 +35,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   onRemoveItem,
   onClearCart,
 }) => {
-  const { language, musks, settings, formatPrice, addOrder, buildCartWhatsAppUrl } = useStore();
+  const { language, musks, settings, formatPrice, submitOrder, buildCartWhatsAppUrl } = useStore();
   const [selectedSamples, setSelectedSamples] = useState<string[]>(['grenade', 'tahara']);
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [customerCity, setCustomerCity] = useState('');
   const [isCheckingOut, setIsCheckingOut] = useState(false);
+  const [isSendingWhatsApp, setIsSendingWhatsApp] = useState(false);
   const [orderConfirmed, setOrderConfirmed] = useState<string | null>(null);
   const drawerRef = useAccessibleModal(isOpen, onClose);
 
@@ -59,48 +61,89 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     }
   };
 
-  const handleCheckout = (e: React.FormEvent) => {
+  const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isCheckingOut) return;
     luxuryAudio.playKeyholeUnlock();
     setIsCheckingOut(true);
-    setTimeout(() => {
-      const created = addOrder({
-        customerName: customerName || (language === 'ar' ? 'عميل المتجر الملكي' : 'VIP Boutique Guest'),
-        customerPhone: customerPhone || '—',
-        customerCity: customerCity || 'Tripoli',
-        items: cart.map((c) => ({
-          id: c.id,
-          name: `${c.quantity}x ${c.nameEn || c.name}`,
-          arabicName: c.arabicName,
-          price: c.price * c.quantity,
-          engraving: c.engraving,
-        })),
-        total: totalBaseEur,
+    try {
+      const created = await submitOrder({
+        customerName:
+          customerName.trim() || (language === 'ar' ? 'عميل المتجر الملكي' : 'VIP Boutique Guest'),
+        customerPhone: customerPhone.trim() || '—',
+        customerCity: customerCity.trim() || 'Tripoli',
         channel: 'online',
-        status: 'pending',
+        samples: selectedSamples,
+        items: cart.map((c) => ({
+          productId: c.id,
+          nameEn: c.nameEn || c.name,
+          arabicName: c.arabicName,
+          unitPriceEur: c.price,
+          quantity: c.quantity,
+          engraving: c.engraving,
+          ribbonColor: c.ribbonColor,
+        })),
       });
-      setIsCheckingOut(false);
       setOrderConfirmed(created.orderNumber);
-    }, 800);
+    } finally {
+      setIsCheckingOut(false);
+    }
   };
 
-  const handleWhatsAppCartCheckout = () => {
+  // Record order server-side via POST /api/orders BEFORE opening WhatsApp
+  const handleWhatsAppCartCheckout = async () => {
+    if (!whatsappCartHref || isSendingWhatsApp) return;
     luxuryAudio.playChime(1.25);
-    addOrder({
-      customerName: customerName || (language === 'ar' ? 'طلب سلة عبر واتساب' : 'WhatsApp Bag Client'),
-      customerPhone: customerPhone || `+${settings.whatsappNumber}`,
-      customerCity: customerCity || 'WhatsApp Direct',
-      items: cart.map((c) => ({
-        id: c.id,
-        name: `${c.quantity}x ${c.nameEn || c.name}`,
-        arabicName: c.arabicName,
-        price: c.price * c.quantity,
-        engraving: c.engraving,
-      })),
-      total: totalBaseEur,
-      channel: 'whatsapp',
-      status: 'pending',
-    });
+    setIsSendingWhatsApp(true);
+
+    const popup = window.open('about:blank', '_blank', 'noopener,noreferrer');
+
+    try {
+      const created = await submitOrder({
+        customerName:
+          customerName.trim() || (language === 'ar' ? 'طلب سلة عبر واتساب' : 'WhatsApp Bag Client'),
+        customerPhone: customerPhone.trim() || `+${settings.whatsappNumber}`,
+        customerCity: customerCity.trim() || 'WhatsApp Direct',
+        channel: 'whatsapp',
+        samples: selectedSamples,
+        items: cart.map((c) => ({
+          productId: c.id,
+          nameEn: c.nameEn || c.name,
+          arabicName: c.arabicName,
+          unitPriceEur: c.price,
+          quantity: c.quantity,
+          engraving: c.engraving,
+          ribbonColor: c.ribbonColor,
+        })),
+      });
+
+      const finalUrl =
+        buildCartWhatsAppUrl(
+          cart.map((c) => ({
+            name: c.nameEn || c.name,
+            arabicName: c.arabicName,
+            price: c.price,
+            quantity: c.quantity,
+            engraving: c.engraving,
+          })),
+          totalBaseEur,
+          created.orderNumber
+        ) || whatsappCartHref;
+
+      if (popup) {
+        popup.location.href = finalUrl;
+      } else {
+        window.location.href = finalUrl;
+      }
+    } catch {
+      if (popup) {
+        popup.location.href = whatsappCartHref;
+      } else {
+        window.location.href = whatsappCartHref;
+      }
+    } finally {
+      setIsSendingWhatsApp(false);
+    }
   };
 
   const handleResetOrder = () => {
@@ -414,20 +457,23 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </button>
 
               {whatsappCartHref ? (
-                <a
-                  href={whatsappCartHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={handleWhatsAppCartCheckout}
-                  className="w-full py-3 rounded-full bg-gradient-to-r from-[#0f5132] via-[#198754] to-[#146c43] hover:to-[#25D366] text-white border border-[#4ade80]/50 font-cinzel text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all"
+                <button
+                  type="button"
+                  disabled={isSendingWhatsApp}
+                  onClick={() => void handleWhatsAppCartCheckout()}
+                  className="w-full py-3 rounded-full bg-gradient-to-r from-[#0f5132] via-[#198754] to-[#146c43] hover:to-[#25D366] text-white border border-[#4ade80]/50 font-cinzel text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all disabled:opacity-60"
                 >
-                  <MessageCircle className="w-4 h-4 text-[#a7f3d0]" />
+                  {isSendingWhatsApp ? (
+                    <Loader2 className="w-4 h-4 animate-spin text-[#a7f3d0]" />
+                  ) : (
+                    <MessageCircle className="w-4 h-4 text-[#a7f3d0]" />
+                  )}
                   <span>
                     {language === 'ar'
                       ? 'إرسال الحقيبة كاملة عبر واتساب'
                       : 'Order Entire Bag via WhatsApp • واتساب'}
                   </span>
-                </a>
+                </button>
               ) : (
                 <button
                   type="button"
