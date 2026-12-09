@@ -4,6 +4,7 @@ import { luxuryAudio } from '../services/audio';
 import { ASSETS } from '../data/perfumes';
 import { useStore } from '../context/StoreContext';
 import { LanguageMode } from '../types';
+import { tAlt } from '../utils/i18n';
 
 interface KeyholePortalProps {
   onUnlock: () => void;
@@ -80,7 +81,11 @@ export const KeyholePortal: React.FC<KeyholePortalProps> = ({
         <div className="mb-3 flex items-center justify-center">
           <img
             src={ASSETS.logoFull}
-            alt="La Dolce Maison"
+            alt={tAlt(
+              language,
+              'LA DOLCE MAISON Royal Emblem',
+              'الشعار الملكي لدار LA DOLCE MAISON'
+            )}
             width={400}
             height={400}
             decoding="async"
@@ -102,7 +107,11 @@ export const KeyholePortal: React.FC<KeyholePortalProps> = ({
           <div className="relative z-10 w-40 sm:w-48 h-64 sm:h-72 rounded-3xl overflow-hidden p-1.5 border-2 border-gold/40 shadow-[0_0_65px_rgba(212,175,55,0.35)] group-hover:border-gold transition-all duration-700 group-hover:scale-[1.03]">
             <img
               src={ASSETS.keyholeShield}
-              alt="La Dolce Maison Keyhole"
+              alt={tAlt(
+                language,
+                'LA DOLCE MAISON Florentine Golden Keyhole',
+                'بوابة المفتاح الفلورنسي الذهبي لدار LA DOLCE MAISON'
+              )}
               width={1050}
               height={700}
               decoding="async"

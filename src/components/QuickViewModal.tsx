@@ -70,7 +70,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
               <div className="w-full h-64 sm:h-72 rounded-2xl overflow-hidden border border-gold/30">
                 <img
                   src={collItem?.image}
-                  alt={collDisp?.primaryTitle}
+                  alt={collDisp?.altText || collItem?.nameEn || ''}
                   width={1408}
                   height={768}
                   loading="lazy"

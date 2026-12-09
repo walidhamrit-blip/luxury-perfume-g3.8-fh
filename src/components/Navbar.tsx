@@ -15,6 +15,7 @@ import { ASSETS } from '../data/perfumes';
 import { luxuryAudio } from '../services/audio';
 import { useStore } from '../context/StoreContext';
 import { LanguageMode, CurrencyCode } from '../types';
+import { tAlt } from '../utils/i18n';
 
 interface NavbarProps {
   cartCount: number;
@@ -77,8 +78,8 @@ export const Navbar: React.FC<NavbarProps> = ({
     {
       id: 'bilingual',
       shortBadge: 'DUAL • EN/ع',
-      title: 'Prestige Bilingue (EN + عربي)',
-      subtitle: 'Design Latin en 1er rang + Arabe explicatif',
+      title: 'Bilingual Prestige (EN + عربي)',
+      subtitle: 'Primary Latin aesthetic + Arabic subtitles',
     },
     {
       id: 'en',
@@ -122,7 +123,11 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div className="relative">
             <img
               src={ASSETS.logoFull}
-              alt="La Dolce Maison"
+              alt={tAlt(
+                language,
+                'LA DOLCE MAISON Royal Crest',
+                'الشعار الملكي لدار LA DOLCE MAISON'
+              )}
               width={400}
               height={400}
               decoding="async"

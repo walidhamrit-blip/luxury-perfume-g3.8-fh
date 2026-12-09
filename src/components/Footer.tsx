@@ -78,7 +78,11 @@ export const Footer: React.FC = () => {
             <div className="flex items-center gap-3" dir="ltr">
               <img
                 src={ASSETS.logoFull}
-                alt="La Dolce Maison"
+                alt={
+                  language === 'ar'
+                    ? 'شعار دار LA DOLCE MAISON'
+                    : 'LA DOLCE MAISON Royal Crest'
+                }
                 width={400}
                 height={400}
                 loading="lazy"

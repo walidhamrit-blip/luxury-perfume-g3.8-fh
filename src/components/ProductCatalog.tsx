@@ -278,7 +278,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                   >
                     <img
                       src={item.image || COLLECTOR_CAROUSEL_SET.image}
-                      alt={disp.primaryTitle}
+                      alt={disp.altText}
                       width={1408}
                       height={768}
                       loading="lazy"

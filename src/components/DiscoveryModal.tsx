@@ -4,6 +4,7 @@ import { COLLECTOR_CAROUSEL_SET } from '../data/perfumes';
 import { WhatsAppProductButton } from './WhatsAppProductButton';
 import { luxuryAudio } from '../services/audio';
 import { useStore } from '../context/StoreContext';
+import { tAlt } from '../utils/i18n';
 
 interface DiscoveryModalProps {
   isOpen: boolean;
@@ -50,7 +51,11 @@ export const DiscoveryModal: React.FC<DiscoveryModalProps> = ({
               <div className="absolute inset-0 rounded-full bg-gold/15 blur-xl group-hover:bg-gold/25 transition-all" />
               <img
                 src={COLLECTOR_CAROUSEL_SET.image}
-                alt="Celestial IBRAQ Circle"
+                alt={tAlt(
+                  language,
+                  'The Celestial IBRAQ Circle 12-Flacon Coffret — LA DOLCE MAISON',
+                  'صندوق المجموعة الفلكية إبراق ١٢ عطراً — LA DOLCE MAISON'
+                )}
                 width={800}
                 height={800}
                 loading="lazy"

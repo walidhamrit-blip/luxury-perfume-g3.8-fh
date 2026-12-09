@@ -20,7 +20,7 @@ import {
 import { ASSETS, COLLECTOR_CAROUSEL_SET } from './data/perfumes';
 import { luxuryAudio } from './services/audio';
 import { StoreProvider, useStore } from './context/StoreContext';
-import { getMuskDisplay } from './utils/i18n';
+import { getMuskDisplay, tAlt } from './utils/i18n';
 
 // Modular Components
 import { GoldenDustCanvas } from './components/GoldenDustCanvas';
@@ -485,7 +485,11 @@ const BoutiqueShell: React.FC = () => {
                   <div className="w-14 h-14 rounded-full overflow-hidden border border-gold/50 flex-shrink-0 bg-burgundy-950">
                     <img
                       src={ASSETS.carousel}
-                      alt="Coffret 12 Muscs"
+                      alt={tAlt(
+                        language,
+                        'IBRAQ 12-Flacon Celestial Coffret',
+                        'صندوق عطور المسك الـ ١٢ إبراق'
+                      )}
                       width={800}
                       height={800}
                       loading="lazy"
@@ -557,7 +561,11 @@ const BoutiqueShell: React.FC = () => {
                 >
                   <img
                     src={dept.img}
-                    alt={dept.titleEn}
+                    alt={tAlt(
+                      language,
+                      `${dept.titleEn} — LA DOLCE MAISON`,
+                      `${dept.titleAr} — LA DOLCE MAISON`
+                    )}
                     width={1408}
                     height={768}
                     loading="lazy"
@@ -622,7 +630,11 @@ const BoutiqueShell: React.FC = () => {
                   <div className="relative z-10 w-72 sm:w-88 md:w-[440px] aspect-square rounded-full p-2.5 bg-gradient-to-tr from-gold/50 via-gold-light/20 to-gold/60 shadow-[0_20px_60px_rgba(0,0,0,0.95)]">
                     <img
                       src={ASSETS.carousel}
-                      alt="Celestial IBRAQ 12 Coffret"
+                      alt={tAlt(
+                        language,
+                        'The Celestial IBRAQ Circle 12-Flacon Coffret',
+                        'المجموعة الفلكية الكاملة إبراق ١٢ عطراً'
+                      )}
                       width={800}
                       height={800}
                       loading="lazy"
@@ -755,7 +767,11 @@ const BoutiqueShell: React.FC = () => {
                   <div className="relative z-10 w-64 sm:w-72 h-96 sm:h-[430px] rounded-3xl overflow-hidden border-2 border-gold/40 shadow-2xl">
                     <img
                       src={ASSETS.keyholeShield}
-                      alt="La Dolce Maison Keyhole Crest"
+                      alt={tAlt(
+                        language,
+                        'LA DOLCE MAISON Florentine Keyhole Emblem',
+                        'شعار المفتاح الذهبي الفلورنسي لدار LA DOLCE MAISON'
+                      )}
                       width={1050}
                       height={700}
                       loading="lazy"

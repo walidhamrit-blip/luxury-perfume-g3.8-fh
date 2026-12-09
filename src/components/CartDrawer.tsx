@@ -14,6 +14,7 @@ import {
 import { CartItem } from '../types';
 import { luxuryAudio } from '../services/audio';
 import { useStore } from '../context/StoreContext';
+import { tAlt } from '../utils/i18n';
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -206,7 +207,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                               {item.image ? (
                                 <img
                                   src={item.image}
-                                  alt={item.name}
+                                  alt={tAlt(
+                                    language,
+                                    item.nameEn || item.name,
+                                    item.arabicName || item.name
+                                  )}
                                   width={120}
                                   height={140}
                                   loading="lazy"
