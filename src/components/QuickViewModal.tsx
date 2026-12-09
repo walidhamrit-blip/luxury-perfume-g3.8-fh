@@ -2,6 +2,7 @@ import React from 'react';
 import { X, ShoppingBag, Feather } from 'lucide-react';
 import { MuskFragrance, CollectionItem } from '../types';
 import { PerfumeBottleVisual } from './PerfumeBottleVisual';
+import { BeautyArticleVisual } from './BeautyArticleVisual';
 import { WhatsAppProductButton } from './WhatsAppProductButton';
 import { luxuryAudio } from '../services/audio';
 import { useStore } from '../context/StoreContext';
@@ -72,25 +73,17 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
         </button>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-          {/* Visual Display */}
-          <div className="flex justify-center items-center bg-burgundy-950/70 p-5 rounded-2xl border border-gold/20">
+          {/* Visual Display — Pure background-free presentation with zoom */}
+          <div className="flex justify-center items-center bg-burgundy-950/35 p-5 rounded-2xl border border-gold/20">
             {musk ? (
-              <div className="w-48 h-64 flex items-center justify-center">
-                <PerfumeBottleVisual musk={musk} isHero={false} />
+              <div className="w-56 h-72 flex items-center justify-center">
+                <PerfumeBottleVisual musk={musk} isHero={true} forceSvgRender={true} />
               </div>
-            ) : (
-              <div className="w-full h-64 sm:h-72 rounded-2xl overflow-hidden border border-gold/30">
-                <img
-                  src={collItem?.image}
-                  alt={collDisp?.altText || collItem?.nameEn || ''}
-                  width={1408}
-                  height={768}
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-full object-cover"
-                />
+            ) : collItem ? (
+              <div className="w-56 h-72 flex items-center justify-center">
+                <BeautyArticleVisual item={collItem} isLarge={true} />
               </div>
-            )}
+            ) : null}
           </div>
 
           {/* Details */}

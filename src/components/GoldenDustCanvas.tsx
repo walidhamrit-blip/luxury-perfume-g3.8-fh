@@ -37,21 +37,35 @@ export const GoldenDustCanvas: React.FC = () => {
 
     const handleMouseMove = (e: MouseEvent) => {
       const mouseX = e.clientX;
-      targetDriftX = ((mouseX - width / 2) / width) * 0.4;
+      targetDriftX = ((mouseX - width / 2) / width) * 0.45;
     };
     window.addEventListener('mousemove', handleMouseMove);
 
-    const particles = Array.from({ length: 65 }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      radius: Math.random() * 1.8 + 0.4,
-      speedY: Math.random() * 0.45 + 0.15,
-      speedX: (Math.random() - 0.5) * 0.35,
-      baseOpacity: Math.random() * 0.6 + 0.2,
-      opacity: 0.5,
-      phase: Math.random() * Math.PI * 2,
-      pulseSpeed: Math.random() * 0.02 + 0.008,
-    }));
+    // Richer quantity (115 golden floating spheres) with varied volumetric depth (fine sparks + luminous bokeh orbs)
+    const particles = Array.from({ length: 115 }, (_, idx) => {
+      const isBokehOrb = idx % 5 === 0;
+      const isMediumSphere = !isBokehOrb && idx % 2 === 0;
+      return {
+        x: Math.random() * width,
+        y: Math.random() * height,
+        radius: isBokehOrb
+          ? Math.random() * 4.5 + 3.8
+          : isMediumSphere
+          ? Math.random() * 2.2 + 1.8
+          : Math.random() * 1.4 + 0.9,
+        speedY: isBokehOrb
+          ? Math.random() * 0.32 + 0.12
+          : Math.random() * 0.52 + 0.18,
+        speedX: (Math.random() - 0.5) * 0.4,
+        baseOpacity: isBokehOrb
+          ? Math.random() * 0.35 + 0.25
+          : Math.random() * 0.55 + 0.3,
+        opacity: 0.6,
+        phase: Math.random() * Math.PI * 2,
+        pulseSpeed: Math.random() * 0.022 + 0.009,
+        haloMultiplier: isBokehOrb ? 3.2 : 2.6,
+      };
+    });
 
     let lastTime = performance.now();
 
@@ -63,24 +77,26 @@ export const GoldenDustCanvas: React.FC = () => {
 
       particles.forEach((p) => {
         p.phase += p.pulseSpeed;
-        p.opacity = p.baseOpacity + Math.sin(p.phase) * 0.25;
+        p.opacity = p.baseOpacity + Math.sin(p.phase) * 0.24;
 
         p.y -= p.speedY * 60 * dt;
         p.x += (p.speedX + targetDriftX) * 60 * dt;
 
-        if (p.y < -15) p.y = height + 15;
-        if (p.x < -15) p.x = width + 15;
-        if (p.x > width + 15) p.x = -15;
+        const margin = p.radius * p.haloMultiplier + 10;
+        if (p.y < -margin) p.y = height + margin;
+        if (p.x < -margin) p.x = width + margin;
+        if (p.x > width + margin) p.x = -margin;
 
-        const currentOpacity = Math.max(0.05, Math.min(0.9, p.opacity));
-        const gradient = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius * 2.2);
-        gradient.addColorStop(0, `rgba(255, 248, 200, ${currentOpacity})`);
-        gradient.addColorStop(0.4, `rgba(212, 175, 55, ${currentOpacity * 0.8})`);
-        gradient.addColorStop(0.9, `rgba(184, 144, 37, ${currentOpacity * 0.3})`);
+        const currentOpacity = Math.max(0.08, Math.min(0.95, p.opacity));
+        const outerRadius = p.radius * p.haloMultiplier;
+        const gradient = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, outerRadius);
+        gradient.addColorStop(0, `rgba(255, 250, 215, ${currentOpacity})`);
+        gradient.addColorStop(0.32, `rgba(242, 204, 88, ${currentOpacity * 0.85})`);
+        gradient.addColorStop(0.7, `rgba(212, 175, 55, ${currentOpacity * 0.4})`);
         gradient.addColorStop(1, 'rgba(212, 175, 55, 0)');
 
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius * 2.2, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, outerRadius, 0, Math.PI * 2);
         ctx.fillStyle = gradient;
         ctx.fill();
       });
@@ -102,7 +118,7 @@ export const GoldenDustCanvas: React.FC = () => {
   return (
     <canvas
       ref={canvasRef}
-      className="golden-dust-canvas fixed inset-0 pointer-events-none z-10 opacity-70"
+      className="golden-dust-canvas fixed inset-0 pointer-events-none z-10 opacity-85"
       aria-hidden="true"
     />
   );

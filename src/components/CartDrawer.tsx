@@ -15,7 +15,7 @@ import {
 import { CartItem } from '../types';
 import { luxuryAudio } from '../services/audio';
 import { useStore } from '../context/StoreContext';
-import { t, tAlt } from '../utils/i18n';
+import { t } from '../utils/i18n';
 import { useAccessibleModal } from '../utils/useAccessibleModal';
 
 interface CartDrawerProps {
@@ -266,27 +266,15 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                           className="py-3.5 flex items-center justify-between gap-3"
                         >
                           <div className="flex items-center gap-3 min-w-0">
-                            <div className="w-12 h-14 rounded-lg bg-burgundy-900/80 border border-gold/30 flex items-center justify-center p-1 flex-shrink-0 relative overflow-hidden">
-                              {item.image ? (
-                                <img
-                                  src={item.image}
-                                  alt={tAlt(
-                                    language,
-                                    item.nameEn || item.name,
-                                    item.arabicName || item.name
-                                  )}
-                                  width={120}
-                                  height={140}
-                                  loading="lazy"
-                                  decoding="async"
-                                  className="w-full h-full object-cover rounded"
-                                />
-                              ) : item.colorHex ? (
+                            <div className="w-12 h-14 rounded-lg bg-burgundy-900/45 border border-gold/30 flex items-center justify-center p-1 flex-shrink-0 relative overflow-hidden">
+                              {item.colorHex ? (
                                 <div
-                                  className="w-4 h-8 rounded-sm shadow-sm"
+                                  className="w-4 h-8 rounded-sm shadow-sm border border-white/25"
                                   style={{ backgroundColor: item.colorHex }}
                                 />
-                              ) : null}
+                              ) : (
+                                <Sparkles className="w-5 h-5 text-gold" />
+                              )}
                             </div>
                             <div className="min-w-0">
                               <h4 className="font-cinzel text-xs text-white font-bold truncate">

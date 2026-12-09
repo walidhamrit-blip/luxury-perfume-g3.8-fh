@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Crown, Sparkles, Plus, Search, Eye, Feather } from 'lucide-react';
 import { MuskFragrance, CollectionItem, PurchasableItem } from '../types';
-import { COLLECTOR_CAROUSEL_SET } from '../data/perfumes';
 import { PerfumeBottleVisual } from './PerfumeBottleVisual';
+import { BeautyArticleVisual } from './BeautyArticleVisual';
 import { WhatsAppProductButton } from './WhatsAppProductButton';
 import { luxuryAudio } from '../services/audio';
 import { useStore } from '../context/StoreContext';
@@ -30,13 +30,13 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
 
   const categories = [
     { id: 'all', en: 'All Creations', ar: 'جميع المنتجات' },
-    { id: 'musks', en: '12 IBRAQ Musks', ar: 'مسك إبراق ١٢' },
-    { id: 'haute-parfumerie', en: 'Haute Parfumerie', ar: 'العطور المركزة' },
-    { id: 'oud-attars', en: 'Royal Oud & Attars', ar: 'العود ودهن العطر' },
     { id: 'maquillage', en: 'Couture Makeup', ar: 'المكياج الفاخر' },
     { id: 'skincare', en: '24K Skincare & Serums', ar: 'العناية بالبشرة ٢٤ قيراط' },
     { id: 'cheveux', en: 'Hair Mists & Silk', ar: 'عطور وإكسير الشعر' },
     { id: 'bain-corps', en: 'Bath & Body Spa', ar: 'الحمام الملكي والجسم' },
+    { id: 'musks', en: '12 IBRAQ Musks', ar: 'مسك إبراق ١٢' },
+    { id: 'haute-parfumerie', en: 'Haute Parfumerie', ar: 'العطور المركزة' },
+    { id: 'oud-attars', en: 'Royal Oud & Attars', ar: 'العود ودهن العطر' },
     { id: 'maison', en: 'Home & Bakhoor', ar: 'البخور والشموع' },
     { id: 'coffrets', en: 'VIP Gift Coffrets', ar: 'صناديق الهدايا' },
   ];
@@ -75,10 +75,21 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
     return 0;
   });
 
+  const beautyPriority: Record<string, number> = {
+    maquillage: 1,
+    skincare: 2,
+    cheveux: 3,
+    'bain-corps': 4,
+    'haute-parfumerie': 5,
+    'oud-attars': 6,
+    maison: 7,
+    coffrets: 8,
+  };
+
   const sortedExtended = [...filteredExtended].sort((a, b) => {
     if (sortBy === 'price-asc') return a.price - b.price;
     if (sortBy === 'price-desc') return b.price - a.price;
-    return 0;
+    return (beautyPriority[a.category] ?? 9) - (beautyPriority[b.category] ?? 9);
   });
 
   const handleCategoryChange = (id: string) => {
@@ -236,19 +247,10 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
 
                 <div>
                   <div
-                    className="h-52 w-full rounded-2xl overflow-hidden border border-gold/30 shadow-xl cursor-pointer relative bg-burgundy-950"
+                    className="h-52 w-full flex items-center justify-center cursor-pointer relative"
                     onClick={() => onQuickView(item)}
                   >
-                    <img
-                      src={item.image || COLLECTOR_CAROUSEL_SET.image}
-                      alt={disp.altText}
-                      width={1408}
-                      height={768}
-                      loading="lazy"
-                      decoding="async"
-                      className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-burgundy-950/70 via-transparent to-transparent opacity-70 group-hover:opacity-40 transition-opacity" />
+                    <BeautyArticleVisual item={item} />
                   </div>
 
                   <div className="mt-4 space-y-1">
