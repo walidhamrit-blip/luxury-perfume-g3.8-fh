@@ -1,0 +1,163 @@
+@import "tailwindcss";
+
+@theme {
+  --color-burgundy-950: #0e0205;
+  --color-burgundy-900: #1b040a;
+  --color-burgundy-850: #26060f;
+  --color-burgundy-800: #340a16;
+  --color-burgundy-700: #4c1021;
+  --color-burgundy-600: #68182f;
+  
+  --color-gold-light: #fbf0b9;
+  --color-gold: #d4af37;
+  --color-gold-rich: #b89025;
+  --color-gold-dark: #856414;
+  --color-gold-bronze: #5d440c;
+  
+  --color-champagne: #f7f1e5;
+  --color-parchment: #ece3ce;
+
+  --font-cinzel: "Cinzel", serif;
+  --font-cormorant: "Cormorant Garamond", serif;
+  --font-amiri: "Amiri", serif;
+  --font-sans: "Montserrat", sans-serif;
+}
+
+/* Background Atmosphere */
+body {
+  background-color: #120206;
+  color: #f7f1e5;
+  overflow-x: hidden;
+  font-family: 'Montserrat', sans-serif;
+  background-image: 
+    radial-gradient(circle at 50% 15%, rgba(104, 24, 47, 0.35) 0%, transparent 60%),
+    radial-gradient(circle at 10% 75%, rgba(52, 10, 22, 0.45) 0%, transparent 55%),
+    radial-gradient(circle at 90% 50%, rgba(38, 6, 15, 0.5) 0%, transparent 50%),
+    linear-gradient(180deg, #120206 0%, #19030c 50%, #0d0104 100%);
+  background-attachment: fixed;
+}
+
+/* Gold Emboss Gradient */
+.text-gold-emboss {
+  background: linear-gradient(135deg, #fff3c4 0%, #f0cf65 30%, #d4af37 60%, #9a781d 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 25px rgba(212, 175, 55, 0.28);
+}
+
+.text-silver-emboss {
+  background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 45%, #94a3b8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 20px rgba(255, 255, 255, 0.25);
+}
+
+/* Glass Panels with Haute Parfumerie Blur */
+.glass-panel {
+  background: rgba(38, 6, 15, 0.65);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(212, 175, 55, 0.25);
+}
+
+.glass-panel-glow {
+  background: rgba(48, 8, 20, 0.75);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(212, 175, 55, 0.38);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), 0 0 35px rgba(212, 175, 55, 0.15);
+}
+
+.glass-panel-gold {
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.08) 0%, rgba(38, 6, 15, 0.8) 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+}
+
+/* Burgundy Damask / Velvet subtle pattern */
+.bg-burgundy-texture {
+  background-color: #1a040b;
+  background-image: 
+    radial-gradient(rgba(212, 175, 55, 0.05) 1px, transparent 1px),
+    radial-gradient(rgba(247, 241, 229, 0.02) 1px, transparent 1px);
+  background-size: 28px 28px, 14px 14px;
+}
+
+/* Keyhole Shape Cutout */
+.keyhole-clip {
+  clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0e0205;
+}
+::-webkit-scrollbar-thumb {
+  background: #5d440c;
+  border-radius: 4px;
+  border: 1px solid rgba(212, 175, 55, 0.3);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #d4af37;
+}
+
+/* Slow Rotations & Animations */
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spinSlow 75s linear infinite;
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1.05);
+  }
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 4.5s ease-in-out infinite;
+}
+
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(0.5deg);
+  }
+}
+
+.animate-float {
+  animation: floatGentle 5s ease-in-out infinite;
+}
+
+@keyframes lightBeams {
+  0%, 100% {
+    opacity: 0.6;
+    filter: drop-shadow(0 0 15px rgba(251, 240, 185, 0.8));
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 35px rgba(251, 240, 185, 1));
+  }
+}
+
+.animate-light-beams {
+  animation: lightBeams 2.5s ease-in-out infinite;
+}
