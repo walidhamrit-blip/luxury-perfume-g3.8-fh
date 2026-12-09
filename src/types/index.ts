@@ -88,6 +88,34 @@ export interface CollectionItem {
   image?: string;
 }
 
+export interface CollectorCarouselSet {
+  id: string;
+  name: string;
+  nameEn: string;
+  arabicName: string;
+  subTitle: string;
+  subTitleEn: string;
+  subTitleAr: string;
+  price: number;
+  stock: number;
+  volume: string;
+  volumeAr: string;
+  description: string;
+  descriptionEn: string;
+  descriptionAr: string;
+  image: string;
+}
+
+export type PurchasableItem = MuskFragrance | CollectionItem | CollectorCarouselSet;
+
+export function isMuskFragrance(item: PurchasableItem): item is MuskFragrance {
+  return 'topNotes' in item && 'colorHex' in item;
+}
+
+export function isCollectorSet(item: PurchasableItem): item is CollectorCarouselSet {
+  return 'subTitleEn' in item && !('topNotes' in item);
+}
+
 export interface CartItem {
   cartId: number;
   id: string;

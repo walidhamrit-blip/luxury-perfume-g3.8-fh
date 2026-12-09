@@ -9,7 +9,14 @@ import {
   ArrowRight,
   Eye,
 } from 'lucide-react';
-import { MuskFragrance, CollectionItem, CartItem } from './types';
+import {
+  MuskFragrance,
+  CollectionItem,
+  CartItem,
+  PurchasableItem,
+  isMuskFragrance,
+  isCollectorSet,
+} from './types';
 import { ASSETS, COLLECTOR_CAROUSEL_SET } from './data/perfumes';
 import { luxuryAudio } from './services/audio';
 import { StoreProvider, useStore } from './context/StoreContext';
@@ -69,25 +76,25 @@ const BoutiqueShell: React.FC = () => {
 
   // Add Item to Cart
   const handleAddToCart = (
-    item: MuskFragrance | CollectionItem | typeof COLLECTOR_CAROUSEL_SET,
+    item: PurchasableItem,
     engravingText: string = '',
     ribbonColor: string = ''
   ) => {
     luxuryAudio.playSpray();
 
-    const isCollector = item.id === COLLECTOR_CAROUSEL_SET.id;
-    const isMusk = 'topNotes' in item;
+    const isCollector = isCollectorSet(item);
+    const isMusk = isMuskFragrance(item);
 
     const newItem: CartItem = {
       cartId: Date.now() + Math.random(),
       id: item.id,
       name: item.name,
-      nameEn: 'nameEn' in item ? item.nameEn : item.name,
+      nameEn: item.nameEn,
       price: item.price,
       volume: item.volume,
-      image: 'image' in item && item.image ? item.image : undefined,
-      colorHex: isMusk ? (item as MuskFragrance).colorHex : undefined,
-      arabicName: 'arabicName' in item ? item.arabicName : undefined,
+      image: item.image,
+      colorHex: isMusk ? item.colorHex : undefined,
+      arabicName: item.arabicName,
       engraving: engravingText,
       ribbonColor: ribbonColor,
       isCollectorSet: isCollector,

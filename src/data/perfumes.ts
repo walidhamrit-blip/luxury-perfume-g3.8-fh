@@ -1,4 +1,4 @@
-import { MuskFragrance, CollectionItem } from '../types';
+import { MuskFragrance, CollectionItem, CollectorCarouselSet } from '../types';
 
 export const ASSETS = {
   logoFull: "/images/logo_crest.png",
@@ -927,7 +927,7 @@ export const EXTENDED_COLLECTIONS: CollectionItem[] = [
   }
 ];
 
-export const COLLECTOR_CAROUSEL_SET = {
+export const COLLECTOR_CAROUSEL_SET: CollectorCarouselSet = {
   id: "collector-12",
   name: "Le Cercle Céleste IBRAQ (12 Flacons)",
   nameEn: "The Celestial IBRAQ Circle (12 Flacons)",
@@ -936,6 +936,7 @@ export const COLLECTOR_CAROUSEL_SET = {
   subTitleEn: "Rotating Alabaster Astrolabe & All 12 Musk Elixirs",
   subTitleAr: "منصة عرض دائرية فاخرة تضم ١٢ لوناً من المسك الملكي",
   price: 490,
+  stock: 5,
   volume: "Coffret 12 x 25 ml (300 ml)",
   volumeAr: "صندوق ١٢ × ٢٥ مل (٣٠٠ مل إجمالي)",
   description: "L'anthologie complète des douze nuances chromatiques d'IBRAQ réunies sur un astrolabe circulaire rotatif en marbre d'albâtre blanc et laiton doré ciselé.",
