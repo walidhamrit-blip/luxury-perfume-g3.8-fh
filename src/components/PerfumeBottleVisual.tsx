@@ -17,25 +17,25 @@ export const PerfumeBottleVisual: React.FC<PerfumeBottleVisualProps> = ({
   forceSvgRender = false,
 }) => {
   const { language } = useStore();
-  // If custom photo is available and SVG is not forced, display photo with luxury light refractions
-  if (musk.isCustomImage && musk.image && !forceSvgRender) {
+  // Only render custom studio photo in Hero / Presentation showcase (never inside article cards, which stay 100% background-free)
+  if (isHero && musk.isCustomImage && musk.image && !forceSvgRender) {
     return (
-      <div className="relative group flex flex-col items-center justify-center p-2 select-none">
+      <div className="relative group flex flex-col items-center justify-center p-2 select-none cursor-zoom-in">
         {/* Dynamic color glow aura */}
         <div
-          className="absolute inset-0 rounded-full blur-3xl transition-all duration-1000 pointer-events-none"
+          className="absolute inset-0 rounded-full blur-3xl transition-all duration-1000 pointer-events-none group-hover:scale-125 group-hover:opacity-90"
           style={{
             background: musk.glowHex,
-            opacity: isHero ? 0.7 : 0.4,
-            transform: isHero ? 'scale(1.15)' : 'scale(1)',
+            opacity: 0.72,
+            transform: 'scale(1.15)',
           }}
         />
 
         {/* Ambient specular highlight */}
-        <div className="absolute top-1/4 w-32 h-32 bg-amber-200/20 rounded-full blur-2xl pointer-events-none" />
+        <div className="absolute top-1/4 w-36 h-36 bg-amber-200/25 rounded-full blur-2xl pointer-events-none transition-transform duration-700 group-hover:scale-125" />
 
-        {/* Studio bottle photo */}
-        <div className="relative z-10 flex items-center justify-center">
+        {/* Studio bottle photo with breathing presentation zoom + deep hover zoom */}
+        <div className="relative z-10 flex items-center justify-center animate-bottle-zoom">
           <img
             src={musk.image}
             alt={tAlt(
@@ -45,18 +45,15 @@ export const PerfumeBottleVisual: React.FC<PerfumeBottleVisualProps> = ({
             )}
             width={640}
             height={960}
-            loading={isHero ? undefined : 'lazy'}
             decoding="async"
-            fetchPriority={isHero ? 'high' : undefined}
-            className={`object-contain drop-shadow-[0_25px_35px_rgba(0,0,0,0.9)] transition-transform duration-700 ease-out group-hover:scale-105 ${
-              isHero ? 'max-h-[380px] sm:max-h-[440px] md:max-h-[480px]' : 'max-h-[220px]'
-            }`}
+            fetchPriority="high"
+            className="object-contain drop-shadow-[0_25px_40px_rgba(0,0,0,0.92)] transition-transform duration-700 ease-out group-hover:scale-[1.18] max-h-[380px] sm:max-h-[440px] md:max-h-[480px] rounded-2xl"
           />
 
           {/* Real-time custom gold engraving overlay for photo view */}
           {engravingText && (
             <div
-              className={`absolute bottom-16 sm:bottom-20 z-20 px-3 py-1 bg-burgundy-950/80 backdrop-blur-md rounded border border-gold/60 shadow-lg text-center font-cinzel text-gold text-xs tracking-[0.25em] uppercase font-bold italic transition-all duration-300 animate-pulse`}
+              className="absolute bottom-16 sm:bottom-20 z-20 px-3 py-1 bg-burgundy-950/80 backdrop-blur-md rounded border border-gold/60 shadow-lg text-center font-cinzel text-gold text-xs tracking-[0.25em] uppercase font-bold italic transition-all duration-300 animate-pulse"
             >
               ✦ {engravingText} ✦
             </div>
@@ -66,22 +63,24 @@ export const PerfumeBottleVisual: React.FC<PerfumeBottleVisualProps> = ({
     );
   }
 
-  // High-precision SVG Chromatic Glass Shader for the reconstituted shades
+  // High-precision SVG Chromatic Glass Shader (isolated background-free crystal flacon with presentation zoom)
   return (
-    <div className="relative group flex flex-col items-center justify-center p-3 select-none">
+    <div className={`relative group flex flex-col items-center justify-center p-3 select-none ${isHero ? 'cursor-zoom-in' : ''}`}>
       {/* Background color glow halo */}
       <div
-        className="absolute inset-0 rounded-full blur-3xl transition-all duration-1000 pointer-events-none"
+        className="absolute inset-0 rounded-full blur-3xl transition-all duration-1000 pointer-events-none group-hover:scale-125"
         style={{
           background: musk.glowHex,
-          opacity: isHero ? 0.75 : 0.45,
-          transform: isHero ? 'scale(1.2)' : 'scale(1)',
+          opacity: isHero ? 0.75 : 0.42,
+          transform: isHero ? 'scale(1.2)' : 'scale(0.95)',
         }}
       />
 
       <div
-        className={`relative z-10 transition-transform duration-700 ease-out group-hover:scale-105 ${
-          isHero ? 'w-64 sm:w-72 h-[380px] sm:h-[440px]' : 'w-44 h-[250px]'
+        className={`relative z-10 transition-transform duration-700 ease-out ${
+          isHero
+            ? 'w-64 sm:w-72 h-[380px] sm:h-[440px] animate-bottle-zoom group-hover:scale-[1.18]'
+            : 'w-44 h-[240px] group-hover:scale-[1.14]'
         }`}
       >
         <svg

@@ -25,6 +25,7 @@ import { getMuskDisplay, t, tAlt } from './utils/i18n';
 // Modular Components
 import { GoldenDustCanvas } from './components/GoldenDustCanvas';
 import { PerfumeBottleVisual } from './components/PerfumeBottleVisual';
+import { BeautyArticleVisual } from './components/BeautyArticleVisual';
 import { KeyholePortal } from './components/KeyholePortal';
 import { CircularCarousel } from './components/CircularCarousel';
 import { OlfactoryPyramid } from './components/OlfactoryPyramid';
@@ -46,7 +47,7 @@ const CART_STORAGE_KEY = 'ldm_cart_items_v1';
 const PORTAL_SESSION_KEY = 'ldm_portal_unlocked_v1';
 
 const BoutiqueShell: React.FC = () => {
-  const { language, musks, formatPrice } = useStore();
+  const { language, musks, collections, formatPrice } = useStore();
 
   // Portal state persisted in sessionStorage so reloading does not replay intro unnecessarily
   const [portalUnlocked, setPortalUnlocked] = useState<boolean>(() => {
@@ -234,34 +235,40 @@ const BoutiqueShell: React.FC = () => {
   const heroStockLimit = !heroSoldOut && getCartQtyForId(selectedMusk.id) >= (selectedMusk.stock ?? 20);
   const collectorSoldOut = COLLECTOR_CAROUSEL_SET.stock <= 0;
 
-  const beautyDepartments = [
+  const beautyDepartments: Array<{
+    titleEn: string;
+    titleAr: string;
+    subEn: string;
+    subAr: string;
+    previewItem: CollectionItem;
+  }> = [
     {
       titleEn: 'Couture Makeup',
       titleAr: 'المكياج الفاخر',
-      img: ASSETS.makeupLuxe,
-      subEn: '24K Velvet Lipsticks & Cushions',
-      subAr: 'أحمر شفاه مخملي وبودرة ذهبية',
+      subEn: '24K Velvet Lipsticks, Cushions & Palettes',
+      subAr: 'أحمر شفاه مخملي، كوشن وباليت ذهبية',
+      previewItem: collections.find((c) => c.id === 'mkp-1') || collections[0],
     },
     {
       titleEn: '24K Cellular Skincare',
       titleAr: 'العناية بالبشرة ٢٤ قيراط',
-      img: ASSETS.skincareSerum,
-      subEn: 'Gold & Damask Rose Serums',
-      subAr: 'سيروم وكريم الذهب والورد',
+      subEn: 'Gold Flake Serums, Eye Crème & Masks',
+      subAr: 'سيروم وكريم الذهب والورد الدمشقي',
+      previewItem: collections.find((c) => c.id === 'skin-1') || collections[0],
     },
     {
-      titleEn: 'Royal Oud & Attars',
-      titleAr: 'دهن العود الملكي المعتق',
-      img: ASSETS.oudAttar,
-      subEn: '18-Year Aged Pure Oils',
-      subAr: 'زيوت عطرية صافية بدون كحول',
-    },
-    {
-      titleEn: 'Hair Mists & Bath Spa',
+      titleEn: 'Hair Mists & Silk Spa',
       titleAr: 'عطور الشعر والحمام الملكي',
-      img: ASSETS.hairMist,
-      subEn: 'Silk Argan & Hammam Rituals',
-      subAr: 'معطرات الشعر بالحرير والأرغان',
+      subEn: 'Silk Argan Mists, Body Soufflé & Polish',
+      subAr: 'معطرات الشعر بالحرير وكريم الجسم المخفوق',
+      previewItem: collections.find((c) => c.id === 'hair-1') || collections[0],
+    },
+    {
+      titleEn: 'Royal Oud & Extraits',
+      titleAr: 'دهن العود الملكي والعطور',
+      subEn: '18-Year Aged Pure Oils & Crystal Extraits',
+      subAr: 'زيوت عطرية صافية وعطور مركزة',
+      previewItem: collections.find((c) => c.id === 'oud-1') || collections[0],
     },
   ];
 
@@ -450,7 +457,18 @@ const BoutiqueShell: React.FC = () => {
 
             {/* Center Column */}
             <div className="lg:col-span-4 flex flex-col items-center justify-center relative select-none">
-              <PerfumeBottleVisual musk={selectedMusk} isHero={true} />
+              <button
+                type="button"
+                onClick={() => setQuickViewItem(selectedMusk)}
+                className="group focus:outline-none transition-transform duration-700"
+                aria-label={tAlt(
+                  language,
+                  `Zoom & inspect ${selectedMusk.nameEn}`,
+                  `تكبير وعرض ${selectedMusk.arabicName}`
+                )}
+              >
+                <PerfumeBottleVisual musk={selectedMusk} isHero={true} />
+              </button>
 
               <div className="w-60 h-8 bg-gradient-to-r from-gold/20 via-gold/55 to-gold/20 rounded-full blur-[2px] border-t border-gold/70 mt-[-15px] shadow-[0_20px_35px_rgba(0,0,0,0.9)]" />
               <div
@@ -592,23 +610,12 @@ const BoutiqueShell: React.FC = () => {
                 <a
                   key={i}
                   href="#catalogue"
-                  className="group relative h-64 rounded-3xl overflow-hidden border border-gold/30 hover:border-gold shadow-xl transition-all duration-500 hover:-translate-y-1"
+                  className="group relative h-72 rounded-3xl glass-panel border border-gold/30 hover:border-gold shadow-xl transition-all duration-500 hover:-translate-y-1.5 flex flex-col justify-between p-5 bg-gradient-to-b from-burgundy-900/40 to-burgundy-950/90"
                 >
-                  <img
-                    src={dept.img}
-                    alt={tAlt(
-                      language,
-                      `${dept.titleEn} — LA DOLCE MAISON`,
-                      `${dept.titleAr} — LA DOLCE MAISON`
-                    )}
-                    width={1408}
-                    height={768}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0e0205] via-[#0e0205]/45 to-transparent" />
-                  <div className="absolute bottom-4 left-4 right-4">
+                  <div className="flex-1 flex items-center justify-center overflow-visible">
+                    {dept.previewItem && <BeautyArticleVisual item={dept.previewItem} />}
+                  </div>
+                  <div className="pt-2 border-t border-gold/15">
                     <h3 className="font-cinzel text-sm font-bold text-white group-hover:text-gold transition-colors">
                       {language === 'ar' ? dept.titleAr : dept.titleEn}
                     </h3>
@@ -643,6 +650,7 @@ const BoutiqueShell: React.FC = () => {
           onAddToCart={(musk) => handleAddToCart(musk)}
           onOpenDiscoveryModal={() => setIsDiscoveryModalOpen(true)}
           onOpenEngravingModal={(musk) => setEngravingMusk(musk)}
+          onQuickView={(musk) => setQuickViewItem(musk)}
         />
 
         {/* COLLECTOR COFFRET SECTION */}

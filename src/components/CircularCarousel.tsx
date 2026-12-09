@@ -13,6 +13,7 @@ interface CircularCarouselProps {
   onAddToCart: (musk: MuskFragrance) => void;
   onOpenDiscoveryModal: () => void;
   onOpenEngravingModal: (musk: MuskFragrance) => void;
+  onQuickView?: (musk: MuskFragrance) => void;
 }
 
 export const CircularCarousel: React.FC<CircularCarouselProps> = ({
@@ -21,6 +22,7 @@ export const CircularCarousel: React.FC<CircularCarouselProps> = ({
   onAddToCart,
   onOpenDiscoveryModal,
   onOpenEngravingModal,
+  onQuickView,
 }) => {
   const { language, musks, formatPrice } = useStore();
   const [rotationAngle, setRotationAngle] = useState(0);
@@ -280,10 +282,17 @@ export const CircularCarousel: React.FC<CircularCarouselProps> = ({
                 </p>
               </div>
 
-              <div className="my-3 flex justify-center">
-                <div className="w-44 h-56 flex items-center justify-center">
-                  <PerfumeBottleVisual musk={currentMusk} isHero={false} />
-                </div>
+              <div className="my-4 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => onQuickView?.(currentMusk)}
+                  className="group/bottle relative w-52 h-64 flex items-center justify-center cursor-zoom-in transition-transform duration-700 ease-out hover:scale-110 focus:outline-none"
+                  aria-label={language === 'ar' ? `تكبير ${currentMusk.arabicName}` : `Zoom ${currentMusk.nameEn}`}
+                >
+                  <div className="animate-bottle-zoom">
+                    <PerfumeBottleVisual musk={currentMusk} isHero={false} />
+                  </div>
+                </button>
               </div>
 
               {/* Olfactory Summary */}

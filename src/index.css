@@ -157,6 +157,19 @@ body {
   animation: floatGentle 5s ease-in-out infinite;
 }
 
+@keyframes bottleZoomBreathe {
+  0%, 100% {
+    transform: scale(1) translateY(0px);
+  }
+  50% {
+    transform: scale(1.07) translateY(-6px);
+  }
+}
+
+.animate-bottle-zoom {
+  animation: bottleZoomBreathe 6.5s ease-in-out infinite;
+}
+
 @keyframes lightBeams {
   0%, 100% {
     opacity: 0.6;
@@ -186,6 +199,7 @@ body {
   .animate-spin-slow,
   .animate-pulse-glow,
   .animate-float,
+  .animate-bottle-zoom,
   .animate-light-beams,
   .animate-pulse,
   .animate-bounce,
