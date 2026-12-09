@@ -3,6 +3,7 @@ import { X, Crown, Check, Mail, Phone, MapPin, Sparkles } from 'lucide-react';
 import { luxuryAudio } from '../services/audio';
 import { useStore } from '../context/StoreContext';
 import { t } from '../utils/i18n';
+import { useAccessibleModal } from '../utils/useAccessibleModal';
 
 interface PrivateConciergeModalProps {
   isOpen: boolean;
@@ -23,6 +24,7 @@ export const PrivateConciergeModal: React.FC<PrivateConciergeModalProps> = ({
     interest: 'Bespoke Private Flacon Creation',
     message: '',
   });
+  const modalRef = useAccessibleModal(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -43,6 +45,9 @@ export const PrivateConciergeModal: React.FC<PrivateConciergeModalProps> = ({
       onClick={onClose}
     >
       <div
+        ref={modalRef}
+        role="dialog"
+        aria-modal="true"
         aria-label={t(language, 'Private VIP Salon & Concierge', 'الصالون الملكي الخاص والاستشارات')}
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}

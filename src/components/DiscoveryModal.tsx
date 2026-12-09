@@ -4,7 +4,8 @@ import { COLLECTOR_CAROUSEL_SET } from '../data/perfumes';
 import { WhatsAppProductButton } from './WhatsAppProductButton';
 import { luxuryAudio } from '../services/audio';
 import { useStore } from '../context/StoreContext';
-import { tAlt } from '../utils/i18n';
+import { t, tAlt } from '../utils/i18n';
+import { useAccessibleModal } from '../utils/useAccessibleModal';
 
 interface DiscoveryModalProps {
   isOpen: boolean;
@@ -20,6 +21,8 @@ export const DiscoveryModal: React.FC<DiscoveryModalProps> = ({
   cartQtyForSet = 0,
 }) => {
   const { language, musks, formatPrice } = useStore();
+  const modalRef = useAccessibleModal(isOpen, onClose);
+
   if (!isOpen) return null;
 
   const isSoldOut = COLLECTOR_CAROUSEL_SET.stock <= 0;
@@ -33,18 +36,33 @@ export const DiscoveryModal: React.FC<DiscoveryModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md select-none overflow-y-auto">
-      <div className="relative max-w-4xl w-full glass-panel-glow rounded-3xl p-6 sm:p-10 border border-gold/40 shadow-[0_0_80px_rgba(212,175,55,0.3)] my-8">
-        
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md select-none overflow-y-auto"
+      onClick={onClose}
+    >
+      <div
+        ref={modalRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t(
+          language,
+          COLLECTOR_CAROUSEL_SET.nameEn,
+          COLLECTOR_CAROUSEL_SET.arabicName
+        )}
+        tabIndex={-1}
+        onClick={(e) => e.stopPropagation()}
+        className="relative max-w-4xl w-full glass-panel-glow rounded-3xl p-6 sm:p-10 border border-gold/40 shadow-[0_0_80px_rgba(212,175,55,0.3)] my-8"
+      >
         <button
+          type="button"
           onClick={onClose}
+          aria-label={t(language, 'Close collector set dialog', 'إغلاق نافذة الصندوق الملكي')}
           className="absolute top-6 right-6 p-2 rounded-full text-champagne/60 hover:text-gold transition-colors hover:bg-gold/10"
         >
           <X className="w-6 h-6" />
         </button>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-          
           {/* Circular Coffret Display */}
           <div className="flex flex-col items-center justify-center">
             <div className="relative w-64 h-64 sm:w-80 sm:h-80 rounded-full border-2 border-gold/40 p-3 shadow-[0_20px_50px_rgba(0,0,0,0.9)] bg-burgundy-950/70 group cursor-pointer">
@@ -94,7 +112,6 @@ export const DiscoveryModal: React.FC<DiscoveryModalProps> = ({
               </p>
             )}
 
-            {/* Inclusions */}
             <div className="grid grid-cols-2 gap-2 pt-1 text-xs text-champagne/90">
               <div className="flex items-center gap-2">
                 <Check className="w-4 h-4 text-gold flex-shrink-0" />
@@ -114,7 +131,6 @@ export const DiscoveryModal: React.FC<DiscoveryModalProps> = ({
               </div>
             </div>
 
-            {/* Micro swatch list */}
             <div className="flex flex-wrap gap-1 pt-1">
               {musks.map((m) => (
                 <span
@@ -148,16 +164,10 @@ export const DiscoveryModal: React.FC<DiscoveryModalProps> = ({
                   <ShoppingBag className="w-4 h-4" />
                   <span>
                     {isSoldOut
-                      ? language === 'ar'
-                        ? 'نفدت الكمية'
-                        : 'Sold Out'
+                      ? t(language, 'Sold Out', 'نفدت الكمية')
                       : stockLimitReached
-                      ? language === 'ar'
-                        ? 'الحد الأقصى'
-                        : 'Max Stock'
-                      : language === 'ar'
-                      ? 'أضف للحقيبة'
-                      : 'Acquire Set'}
+                      ? t(language, 'Max Stock', 'الحد الأقصى')
+                      : t(language, 'Acquire Set', 'أضف للحقيبة')}
                   </span>
                 </button>
               </div>
@@ -176,11 +186,8 @@ export const DiscoveryModal: React.FC<DiscoveryModalProps> = ({
               <ShieldCheck className="w-3.5 h-3.5 text-gold" />
               <span>LA DOLCE MAISON — Complimentary VIP Delivery</span>
             </div>
-
           </div>
-
         </div>
-
       </div>
     </div>
   );

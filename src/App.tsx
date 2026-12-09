@@ -20,7 +20,7 @@ import {
 import { ASSETS, COLLECTOR_CAROUSEL_SET } from './data/perfumes';
 import { luxuryAudio } from './services/audio';
 import { StoreProvider, useStore } from './context/StoreContext';
-import { getMuskDisplay, tAlt } from './utils/i18n';
+import { getMuskDisplay, t, tAlt } from './utils/i18n';
 
 // Modular Components
 import { GoldenDustCanvas } from './components/GoldenDustCanvas';
@@ -41,11 +41,19 @@ import { PrivateConciergeModal } from './components/PrivateConciergeModal';
 const AdminRouteView = React.lazy(() => import('./components/AdminRouteView'));
 import { WhatsAppProductButton } from './components/WhatsAppProductButton';
 
+const PORTAL_SESSION_KEY = 'ldm_portal_unlocked_v1';
+
 const BoutiqueShell: React.FC = () => {
   const { language, musks, formatPrice } = useStore();
 
-  // Global App States
-  const [portalUnlocked, setPortalUnlocked] = useState<boolean>(false);
+  // Global App States — portal persisted in sessionStorage
+  const [portalUnlocked, setPortalUnlocked] = useState<boolean>(() => {
+    try {
+      return sessionStorage.getItem(PORTAL_SESSION_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
   const [selectedMuskId, setSelectedMuskId] = useState<string>(musks[0]?.id || 'grenade');
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
 
@@ -167,11 +175,21 @@ const BoutiqueShell: React.FC = () => {
 
   const handleUnlockPortal = () => {
     setPortalUnlocked(true);
+    try {
+      sessionStorage.setItem(PORTAL_SESSION_KEY, '1');
+    } catch {
+      // ignore
+    }
   };
 
   const handleLockPortal = () => {
     luxuryAudio.playChime(0.8);
     setPortalUnlocked(false);
+    try {
+      sessionStorage.removeItem(PORTAL_SESSION_KEY);
+    } catch {
+      // ignore
+    }
   };
 
   useEffect(() => {
@@ -396,6 +414,11 @@ const BoutiqueShell: React.FC = () => {
                   <button
                     type="button"
                     disabled={heroSoldOut}
+                    aria-label={t(
+                      language,
+                      'Customize with 24K gold engraving',
+                      'تخصيص الزجاجة بالنقش الذهبي عيار ٢٤'
+                    )}
                     onClick={() => setEngravingMusk(selectedMusk)}
                     className="p-3.5 rounded-full glass-panel-glow border border-gold/40 text-gold hover:border-gold hover:text-white transition-all shadow-md disabled:opacity-40 disabled:pointer-events-none"
                     title="24K Gold Engraving"
@@ -451,6 +474,8 @@ const BoutiqueShell: React.FC = () => {
                   return (
                     <button
                       key={musk.id}
+                      type="button"
+                      aria-label={tAlt(language, musk.nameEn, musk.arabicName)}
                       onClick={() => {
                         luxuryAudio.playChime(1 + (index % 4) * 0.1);
                         setSelectedMuskId(musk.id);

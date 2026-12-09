@@ -5,6 +5,7 @@ import { PerfumeBottleVisual } from './PerfumeBottleVisual';
 import { luxuryAudio } from '../services/audio';
 import { useStore } from '../context/StoreContext';
 import { RIBBON_OPTIONS_I18N, t } from '../utils/i18n';
+import { useAccessibleModal } from '../utils/useAccessibleModal';
 
 interface EngravingModalProps {
   musk: MuskFragrance | null;
@@ -22,6 +23,7 @@ export const EngravingModal: React.FC<EngravingModalProps> = ({
   const { language } = useStore();
   const [text, setText] = useState('');
   const [selectedRibbonId, setSelectedRibbonId] = useState(RIBBON_OPTIONS_I18N[0].id);
+  const modalRef = useAccessibleModal(isOpen && !!musk, onClose);
 
   if (!isOpen || !musk) return null;
 
@@ -43,6 +45,9 @@ export const EngravingModal: React.FC<EngravingModalProps> = ({
       onClick={onClose}
     >
       <div
+        ref={modalRef}
+        role="dialog"
+        aria-modal="true"
         aria-label={t(
           language,
           '24K Gold Bottle Engraving Atelier',

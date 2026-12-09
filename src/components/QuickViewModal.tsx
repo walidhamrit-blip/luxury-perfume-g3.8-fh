@@ -5,7 +5,8 @@ import { PerfumeBottleVisual } from './PerfumeBottleVisual';
 import { WhatsAppProductButton } from './WhatsAppProductButton';
 import { luxuryAudio } from '../services/audio';
 import { useStore } from '../context/StoreContext';
-import { getMuskDisplay, getItemDisplay } from '../utils/i18n';
+import { getMuskDisplay, getItemDisplay, t } from '../utils/i18n';
+import { useAccessibleModal } from '../utils/useAccessibleModal';
 
 interface QuickViewModalProps {
   item: MuskFragrance | CollectionItem | null;
@@ -25,6 +26,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
   cartQtyForItem = 0,
 }) => {
   const { language, formatPrice } = useStore();
+  const modalRef = useAccessibleModal(isOpen && !!item, onClose);
 
   if (!isOpen || !item) return null;
 
@@ -47,19 +49,29 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md select-none overflow-y-auto">
-      <div className="relative max-w-3xl w-full glass-panel-glow rounded-3xl p-6 sm:p-8 border border-gold/40 shadow-2xl my-8">
-        
-        {/* Close Button */}
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md select-none overflow-y-auto"
+      onClick={onClose}
+    >
+      <div
+        ref={modalRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={muskDisp ? muskDisp.primaryTitle : collDisp?.primaryTitle || 'Quick View'}
+        tabIndex={-1}
+        onClick={(e) => e.stopPropagation()}
+        className="relative max-w-3xl w-full glass-panel-glow rounded-3xl p-6 sm:p-8 border border-gold/40 shadow-2xl my-8"
+      >
         <button
+          type="button"
           onClick={onClose}
+          aria-label={t(language, 'Close quick view', 'إغلاق المعاينة السريعة')}
           className="absolute top-5 right-5 p-2 rounded-full text-champagne/60 hover:text-gold transition-colors hover:bg-gold/10 z-10"
         >
           <X className="w-5 h-5" />
         </button>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-          
           {/* Visual Display */}
           <div className="flex justify-center items-center bg-burgundy-950/70 p-5 rounded-2xl border border-gold/20">
             {musk ? (
@@ -84,7 +96,12 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
           {/* Details */}
           <div className="space-y-4">
             <div className="text-[10px] font-cinzel uppercase tracking-[0.2em] text-gold font-bold" dir="ltr">
-              LA DOLCE MAISON — {muskDisp ? muskDisp.badge : collDisp?.tag}
+              LA DOLCE MAISON —{' '}
+              {isSoldOut
+                ? t(language, 'SOLD OUT', 'نفدت الكمية')
+                : muskDisp
+                ? muskDisp.badge
+                : collDisp?.tag}
             </div>
 
             <div>
@@ -173,8 +190,8 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
                         onClose();
                         onOpenEngravingModal(musk);
                       }}
+                      aria-label={t(language, '24K Gold Engraving', 'نقش ذهبي على الزجاجة')}
                       className="p-3 rounded-full glass-panel border border-gold/40 text-gold hover:border-gold hover:text-white transition-all disabled:opacity-40 disabled:pointer-events-none"
-                      title="24K Gold Engraving"
                     >
                       <Feather className="w-4 h-4" />
                     </button>
@@ -189,22 +206,15 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
                     <ShoppingBag className="w-4 h-4" />
                     <span>
                       {isSoldOut
-                        ? language === 'ar'
-                          ? 'نفدت الكمية'
-                          : 'Sold Out'
+                        ? t(language, 'Sold Out', 'نفدت الكمية')
                         : stockLimitReached
-                        ? language === 'ar'
-                          ? 'الحد الأقصى'
-                          : 'Max Stock'
-                        : language === 'ar'
-                        ? 'أضف للحقيبة'
-                        : 'Add to Bag'}
+                        ? t(language, 'Max Stock Reached', 'الحد الأقصى المتاح')
+                        : t(language, 'Add to Bag', 'أضف للحقيبة')}
                     </span>
                   </button>
                 </div>
               </div>
 
-              {/* Direct WhatsApp Button */}
               <WhatsAppProductButton
                 productName={item.nameEn}
                 arabicName={item.arabicName}
@@ -214,11 +224,8 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
                 variant="full"
               />
             </div>
-
           </div>
-
         </div>
-
       </div>
     </div>
   );

@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Key, Sparkles, Lock, Volume2 } from 'lucide-react';
 import { luxuryAudio } from '../services/audio';
 import { ASSETS } from '../data/perfumes';
 import { useStore } from '../context/StoreContext';
 import { LanguageMode } from '../types';
-import { tAlt } from '../utils/i18n';
+import { t, tAlt } from '../utils/i18n';
 
 interface KeyholePortalProps {
   onUnlock: () => void;
@@ -20,6 +20,16 @@ export const KeyholePortal: React.FC<KeyholePortalProps> = ({
   const { language, setLanguage } = useStore();
   const [isUnlocking, setIsUnlocking] = useState(false);
 
+  useEffect(() => {
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onUnlock();
+      }
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [onUnlock]);
+
   const handleUnlock = () => {
     if (isUnlocking) return;
     setIsUnlocking(true);
@@ -27,21 +37,26 @@ export const KeyholePortal: React.FC<KeyholePortalProps> = ({
 
     setTimeout(() => {
       onUnlock();
-    }, 950);
+    }, 900);
   };
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="LA DOLCE MAISON Sanctuary Portal"
       className={`fixed inset-0 z-50 flex items-center justify-center bg-[#0d0104] transition-all duration-1000 ease-in-out px-4 select-none ${
         isUnlocking ? 'opacity-0 scale-105 pointer-events-none' : 'opacity-100 scale-100'
       }`}
     >
-      {/* Background radial luxury lighting */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgba(104,24,47,0.45)_0%,rgba(14,2,5,0.95)_70%)] pointer-events-none" />
       <div className="absolute inset-0 bg-burgundy-texture opacity-60 pointer-events-none" />
 
-      {/* Top Controls: Language Mode Switcher + Sound */}
-      <div className="absolute top-5 left-4 right-4 sm:left-8 sm:right-8 z-20 flex flex-wrap items-center justify-between gap-2" dir="ltr">
+      {/* Top Controls: Language Mode Switcher + Skip + Sound */}
+      <div
+        className="absolute top-5 left-4 right-4 sm:left-8 sm:right-8 z-20 flex flex-wrap items-center justify-between gap-2"
+        dir="ltr"
+      >
         <div className="flex items-center gap-1.5 bg-burgundy-950/70 backdrop-blur-md p-1 rounded-full border border-gold/35">
           {(
             [
@@ -52,6 +67,7 @@ export const KeyholePortal: React.FC<KeyholePortalProps> = ({
           ).map((opt) => (
             <button
               key={opt.id}
+              type="button"
               onClick={() => {
                 luxuryAudio.playChime(1.1);
                 setLanguage(opt.id);
@@ -67,17 +83,29 @@ export const KeyholePortal: React.FC<KeyholePortalProps> = ({
           ))}
         </div>
 
-        <button
-          onClick={onToggleSound}
-          className="flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-gold/30 hover:border-gold text-xs font-cinzel uppercase text-champagne/80 hover:text-gold transition-colors backdrop-blur-md bg-burgundy-900/40"
-        >
-          <Volume2 className={`w-3.5 h-3.5 ${soundEnabled ? 'text-gold' : 'text-champagne/40'}`} />
-          <span>{soundEnabled ? 'Sound On' : 'Sound Off'}</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onUnlock}
+            aria-label={t(language, 'Skip portal intro', 'تخطي المقدمة')}
+            className="px-3.5 py-1.5 rounded-full border border-gold/40 hover:border-gold text-xs font-cinzel uppercase text-gold-light hover:bg-gold hover:text-burgundy-950 transition-all backdrop-blur-md bg-burgundy-900/50"
+          >
+            {t(language, 'Skip →', 'تخطي ←', 'Skip • تخطي →')}
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleSound}
+            aria-label={soundEnabled ? 'Mute sound' : 'Enable sound'}
+            className="flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-gold/30 hover:border-gold text-xs font-cinzel uppercase text-champagne/80 hover:text-gold transition-colors backdrop-blur-md bg-burgundy-900/40"
+          >
+            <Volume2 className={`w-3.5 h-3.5 ${soundEnabled ? 'text-gold' : 'text-champagne/40'}`} />
+            <span className="hidden sm:inline">{soundEnabled ? 'Sound On' : 'Sound Off'}</span>
+          </button>
+        </div>
       </div>
 
       <div className="relative z-10 max-w-xl w-full text-center flex flex-col items-center mt-8">
-        {/* Emblem Crest Logo at top */}
         <div className="mb-3 flex items-center justify-center">
           <img
             src={ASSETS.logoFull}
@@ -94,13 +122,23 @@ export const KeyholePortal: React.FC<KeyholePortalProps> = ({
           />
         </div>
 
-        {/* Ornate Bronze Keyhole Shield with Light Emission */}
+        {/* Ornate Bronze Keyhole Shield */}
         <div
           onClick={handleUnlock}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              handleUnlock();
+            }
+          }}
           className="relative mb-7 cursor-pointer group"
           role="button"
           tabIndex={0}
-          aria-label="Unlock La Dolce Maison Boutique"
+          aria-label={t(
+            language,
+            'Unlock LA DOLCE MAISON Boutique',
+            'فتح بوابة متجر LA DOLCE MAISON'
+          )}
         >
           <div className="absolute -inset-10 bg-gradient-to-r from-gold/30 via-amber-400/25 to-gold/30 rounded-full blur-3xl group-hover:scale-125 transition-transform duration-1000 animate-pulse-glow" />
 
@@ -173,9 +211,9 @@ export const KeyholePortal: React.FC<KeyholePortalProps> = ({
           </>
         )}
 
-        {/* Unlock Action Button */}
         <div className="flex flex-col sm:flex-row items-center gap-4">
           <button
+            type="button"
             onClick={handleUnlock}
             className="group relative px-8 py-4 overflow-hidden rounded-full border border-gold/60 text-gold hover:text-burgundy-950 transition-all duration-500 font-cinzel text-xs tracking-[0.25em] uppercase font-bold shadow-[0_0_30px_rgba(212,175,55,0.25)] hover:shadow-[0_0_45px_rgba(212,175,55,0.5)]"
           >
@@ -195,10 +233,11 @@ export const KeyholePortal: React.FC<KeyholePortalProps> = ({
           </button>
 
           <button
+            type="button"
             onClick={onUnlock}
-            className="text-xs font-cinzel uppercase text-champagne/50 hover:text-gold tracking-[0.18em] transition-colors py-2 px-4"
+            className="text-xs font-cinzel uppercase text-champagne/65 hover:text-gold tracking-[0.18em] transition-colors py-2 px-4"
           >
-            {language === 'ar' ? 'تخطي المقدمة ←' : 'Skip Intro →'}
+            {t(language, 'Skip Intro →', 'تخطي المقدمة ←', 'Skip / تخطي →')}
           </button>
         </div>
       </div>

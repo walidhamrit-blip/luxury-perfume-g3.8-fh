@@ -14,7 +14,8 @@ import {
 import { CartItem } from '../types';
 import { luxuryAudio } from '../services/audio';
 import { useStore } from '../context/StoreContext';
-import { tAlt } from '../utils/i18n';
+import { t, tAlt } from '../utils/i18n';
+import { useAccessibleModal } from '../utils/useAccessibleModal';
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -40,10 +41,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const [customerCity, setCustomerCity] = useState('');
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const [orderConfirmed, setOrderConfirmed] = useState<string | null>(null);
+  const drawerRef = useAccessibleModal(isOpen, onClose);
 
   if (!isOpen) return null;
 
-  const totalAmount = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const totalBaseEur = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const totalItemUnits = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   const toggleSample = (id: string) => {
@@ -73,13 +75,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           price: c.price * c.quantity,
           engraving: c.engraving,
         })),
-        total: totalAmount,
+        total: totalBaseEur,
         channel: 'online',
         status: 'pending',
       });
       setIsCheckingOut(false);
       setOrderConfirmed(created.orderNumber);
-    }, 900);
+    }, 800);
   };
 
   const handleWhatsAppCartCheckout = () => {
@@ -95,7 +97,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         price: c.price * c.quantity,
         engraving: c.engraving,
       })),
-      total: totalAmount,
+      total: totalBaseEur,
       channel: 'whatsapp',
       status: 'pending',
     });
@@ -115,7 +117,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       quantity: c.quantity,
       engraving: c.engraving,
     })),
-    totalAmount
+    totalBaseEur
   );
 
   return (
@@ -127,8 +129,14 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       />
 
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-6 sm:pl-10">
-        <div className="w-screen max-w-md bg-[#130207] border-l border-gold/30 shadow-[0_0_60px_rgba(0,0,0,0.9)] p-6 flex flex-col justify-between overflow-y-auto">
-          
+        <div
+          ref={drawerRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label={t(language, 'Royal Shopping Bag', 'حقيبة التسوق الملكية')}
+          tabIndex={-1}
+          className="w-screen max-w-md bg-[#130207] border-l border-gold/30 shadow-[0_0_60px_rgba(0,0,0,0.9)] p-6 flex flex-col justify-between overflow-y-auto"
+        >
           {/* Header */}
           <div>
             <div className="flex items-center justify-between border-b border-gold/20 pb-4">
@@ -147,7 +155,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </div>
 
               <button
+                type="button"
                 onClick={onClose}
+                aria-label={t(language, 'Close shopping bag', 'إغلاق حقيبة التسوق')}
                 className="p-1.5 rounded-full text-champagne/60 hover:text-gold transition-colors hover:bg-gold/10"
               >
                 <X className="w-5 h-5" />
@@ -165,15 +175,25 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 </h4>
                 <p className="font-cormorant italic text-lg text-gold-light">
                   {language === 'ar'
-                    ? '« تم إرسال طلبك مباشرة إلى لوحة تحكم المتجر »'
-                    : '“Your order is now logged in the Boutique Admin Suite.”'}
+                    ? '« شكراً لاختياركم دار LA DOLCE MAISON »'
+                    : '“Thank you for choosing LA DOLCE MAISON.”'}
                 </p>
-                <div className="p-4 rounded-xl glass-panel border border-gold/30 text-xs text-champagne/80 text-left space-y-2" dir="ltr">
-                  <div><strong>Order Ref:</strong> {orderConfirmed}</div>
-                  <div><strong>Maison:</strong> LA DOLCE MAISON</div>
-                  <div><strong>Samples Included:</strong> 2 x 2ml Elixirs</div>
+                <div
+                  className="p-4 rounded-xl glass-panel border border-gold/30 text-xs text-champagne/80 text-left space-y-2"
+                  dir="ltr"
+                >
+                  <div>
+                    <strong>Order Ref:</strong> {orderConfirmed}
+                  </div>
+                  <div>
+                    <strong>Maison:</strong> LA DOLCE MAISON
+                  </div>
+                  <div>
+                    <strong>Samples Included:</strong> 2 x 2ml Elixirs
+                  </div>
                 </div>
                 <button
+                  type="button"
                   onClick={handleResetOrder}
                   className="w-full py-3.5 bg-gradient-to-r from-gold via-gold-light to-gold text-burgundy-950 font-cinzel text-xs font-bold uppercase tracking-widest rounded-full hover:scale-105 transition-transform"
                 >
@@ -183,7 +203,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             ) : (
               <>
                 {/* Cart Items List */}
-                <div className="divide-y divide-gold/15 overflow-y-auto max-h-[34vh] mt-4 pr-1">
+                <div className="divide-y divide-gold/15 overflow-y-auto max-h-[36vh] mt-4 pr-1">
                   {cart.length === 0 ? (
                     <div className="text-center py-16 space-y-3">
                       <Sparkles className="w-8 h-8 text-gold/40 mx-auto" />
@@ -226,27 +246,29 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                               ) : null}
                             </div>
                             <div className="min-w-0">
-                              <h4 className="font-cinzel text-xs text-white font-bold line-clamp-1">
+                              <h4 className="font-cinzel text-xs text-white font-bold truncate">
                                 {item.nameEn || item.name}
                               </h4>
                               {item.arabicName && (
-                                <div className="font-arabic-ui text-xs text-gold-light/90">
+                                <div className="font-arabic-ui text-xs text-gold-light/90 truncate">
                                   {item.arabicName}
                                 </div>
                               )}
                               <div className="text-xs text-gold-emboss font-semibold">
-                                {formatPrice(item.price * item.quantity)}{' '}
-                                <span className="text-[10px] text-champagne/50">({item.volume})</span>
+                                {formatPrice(item.price * item.quantity)}
                               </div>
                               {item.engraving && (
-                                <div className="text-[10px] text-gold-light italic">
+                                <div className="text-[10px] text-gold-light italic truncate">
                                   ✦ {item.engraving}
                                 </div>
                               )}
+
+                              {/* Quantity controls bounded by stock */}
                               <div className="flex items-center gap-2 mt-1.5" dir="ltr">
                                 <button
                                   type="button"
                                   onClick={() => onUpdateQuantity(item.cartId, -1)}
+                                  aria-label={t(language, 'Decrease quantity', 'تقليل الكمية')}
                                   className="w-6 h-6 rounded-full border border-gold/35 flex items-center justify-center text-gold hover:bg-gold/20"
                                 >
                                   <Minus className="w-3 h-3" />
@@ -258,6 +280,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                                   type="button"
                                   disabled={!canIncrement}
                                   onClick={() => onUpdateQuantity(item.cartId, 1)}
+                                  aria-label={t(language, 'Increase quantity', 'زيادة الكمية')}
+                                  title={
+                                    !canIncrement
+                                      ? t(language, 'Maximum available stock reached', 'تم الوصول للحد الأقصى للمخزون')
+                                      : undefined
+                                  }
                                   className="w-6 h-6 rounded-full border border-gold/35 flex items-center justify-center text-gold hover:bg-gold/20 disabled:opacity-30 disabled:pointer-events-none"
                                 >
                                   <Plus className="w-3 h-3" />
@@ -272,7 +300,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                               luxuryAudio.playChime(0.9);
                               onRemoveItem(item.cartId);
                             }}
-                            className="text-champagne/40 hover:text-rose-400 p-1.5 transition-colors"
+                            aria-label={t(
+                              language,
+                              `Remove ${item.nameEn || item.name}`,
+                              `حذف ${item.arabicName || item.name}`
+                            )}
+                            className="text-champagne/40 hover:text-rose-400 p-1.5 transition-colors flex-shrink-0"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -282,7 +315,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   )}
                 </div>
 
-                {/* Free 2ml Samples Selector */}
+                {/* Free 2ml Samples Selector + Customer Info */}
                 {cart.length > 0 && (
                   <div className="mt-3 pt-3 border-t border-gold/20 space-y-3">
                     <div>
@@ -325,10 +358,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       </div>
                     </div>
 
-                    {/* Quick Customer Info for Order Tracking */}
                     <div className="grid grid-cols-2 gap-2 pt-2">
                       <input
                         type="text"
+                        aria-label={t(language, 'Your Name', 'الاسم الكامل')}
                         placeholder={language === 'ar' ? 'الاسم الكامل' : 'Your Name'}
                         value={customerName}
                         onChange={(e) => setCustomerName(e.target.value)}
@@ -336,6 +369,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       />
                       <input
                         type="tel"
+                        aria-label={t(language, 'Phone Number', 'رقم الهاتف')}
                         placeholder={language === 'ar' ? 'رقم الهاتف' : 'Phone Number'}
                         value={customerPhone}
                         onChange={(e) => setCustomerPhone(e.target.value)}
@@ -343,7 +377,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       />
                       <input
                         type="text"
-                        placeholder={language === 'ar' ? 'المدينة / العنوان' : 'City / Delivery Address'}
+                        aria-label={t(language, 'City / Delivery Address', 'المدينة / العنوان')}
+                        placeholder={
+                          language === 'ar' ? 'المدينة / العنوان' : 'City / Delivery Address'
+                        }
                         value={customerCity}
                         onChange={(e) => setCustomerCity(e.target.value)}
                         className="col-span-2 bg-burgundy-950 border border-gold/30 rounded-xl px-3 py-2 text-xs text-white placeholder:text-champagne/40"
@@ -355,14 +392,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             )}
           </div>
 
-          {/* Footer & Checkout Action (Online + WhatsApp Direct) */}
+          {/* Footer & Checkout Action */}
           {!orderConfirmed && cart.length > 0 && (
             <form onSubmit={handleCheckout} className="border-t border-gold/20 pt-3 space-y-2.5 mt-3">
               <div className="flex justify-between text-white font-cinzel text-sm font-bold">
                 <span>{language === 'ar' ? 'الإجمالي الكلي' : 'Total'}</span>
-                <span className="text-gold-emboss text-lg">
-                  {formatPrice(totalAmount)}
-                </span>
+                <span className="text-gold-emboss text-lg">{formatPrice(totalBaseEur)}</span>
               </div>
 
               <button
@@ -401,9 +436,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 >
                   <MessageCircle className="w-4 h-4 opacity-50" />
                   <span>
-                    {language === 'ar'
-                      ? 'خدمة واتساب غير مفعّلة حالياً'
-                      : 'WhatsApp Concierge Not Configured'}
+                    {t(
+                      language,
+                      'WhatsApp Concierge Not Configured',
+                      'خدمة واتساب غير مفعّلة حالياً'
+                    )}
                   </span>
                 </button>
               )}
@@ -414,7 +451,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </div>
             </form>
           )}
-
         </div>
       </div>
     </div>

@@ -1,16 +1,16 @@
 import React, { useState } from 'react';
 import { Crown, Sparkles, Plus, Search, Eye, Feather } from 'lucide-react';
-import { MuskFragrance, CollectionItem } from '../types';
+import { MuskFragrance, CollectionItem, PurchasableItem } from '../types';
 import { COLLECTOR_CAROUSEL_SET } from '../data/perfumes';
 import { PerfumeBottleVisual } from './PerfumeBottleVisual';
 import { WhatsAppProductButton } from './WhatsAppProductButton';
 import { luxuryAudio } from '../services/audio';
 import { useStore } from '../context/StoreContext';
-import { getMuskDisplay, getItemDisplay } from '../utils/i18n';
+import { getMuskDisplay, getItemDisplay, t } from '../utils/i18n';
 
 interface ProductCatalogProps {
   onSelectMusk: (musk: MuskFragrance) => void;
-  onAddToCart: (item: MuskFragrance | CollectionItem | typeof COLLECTOR_CAROUSEL_SET) => void;
+  onAddToCart: (item: PurchasableItem) => void;
   onOpenEngravingModal: (musk: MuskFragrance) => void;
   onQuickView: (item: MuskFragrance | CollectionItem) => void;
   getCartQtyForId: (id: string) => number;
@@ -29,65 +29,23 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
   const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc'>('featured');
 
   const categories = [
-    {
-      id: 'all',
-      en: 'All Creations',
-      ar: 'جميع المنتجات',
-    },
-    {
-      id: 'musks',
-      en: '12 IBRAQ Musks',
-      ar: 'مسك إبراق ١٢',
-    },
-    {
-      id: 'haute-parfumerie',
-      en: 'Haute Parfumerie',
-      ar: 'العطور المركزة',
-    },
-    {
-      id: 'oud-attars',
-      en: 'Royal Oud & Attars',
-      ar: 'العود ودهن العطر',
-    },
-    {
-      id: 'maquillage',
-      en: 'Couture Makeup',
-      ar: 'المكياج الفاخر',
-    },
-    {
-      id: 'skincare',
-      en: '24K Skincare & Serums',
-      ar: 'العناية بالبشرة ٢٤ قيراط',
-    },
-    {
-      id: 'cheveux',
-      en: 'Hair Mists & Silk',
-      ar: 'عطور وإكسير الشعر',
-    },
-    {
-      id: 'bain-corps',
-      en: 'Bath & Body Spa',
-      ar: 'الحمام الملكي والجسم',
-    },
-    {
-      id: 'maison',
-      en: 'Home & Bakhoor',
-      ar: 'البخور والشموع',
-    },
-    {
-      id: 'coffrets',
-      en: 'VIP Gift Coffrets',
-      ar: 'صناديق الهدايا',
-    },
+    { id: 'all', en: 'All Creations', ar: 'جميع المنتجات' },
+    { id: 'musks', en: '12 IBRAQ Musks', ar: 'مسك إبراق ١٢' },
+    { id: 'haute-parfumerie', en: 'Haute Parfumerie', ar: 'العطور المركزة' },
+    { id: 'oud-attars', en: 'Royal Oud & Attars', ar: 'العود ودهن العطر' },
+    { id: 'maquillage', en: 'Couture Makeup', ar: 'المكياج الفاخر' },
+    { id: 'skincare', en: '24K Skincare & Serums', ar: 'العناية بالبشرة ٢٤ قيراط' },
+    { id: 'cheveux', en: 'Hair Mists & Silk', ar: 'عطور وإكسير الشعر' },
+    { id: 'bain-corps', en: 'Bath & Body Spa', ar: 'الحمام الملكي والجسم' },
+    { id: 'maison', en: 'Home & Bakhoor', ar: 'البخور والشموع' },
+    { id: 'coffrets', en: 'VIP Gift Coffrets', ar: 'صناديق الهدايا' },
   ];
 
-  // Filtering Musks
   const filteredMusks = musks.filter((musk) => {
     if (activeCategory !== 'all' && activeCategory !== 'musks') return false;
     if (searchQuery.trim() === '') return true;
     const query = searchQuery.toLowerCase();
     return (
-      musk.name.toLowerCase().includes(query) ||
       musk.nameEn.toLowerCase().includes(query) ||
       musk.arabicName.includes(query) ||
       musk.familyEn.toLowerCase().includes(query) ||
@@ -97,13 +55,11 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
     );
   });
 
-  // Filtering Extended Beauty & Perfume Categories
   const filteredExtended = collections.filter((item) => {
     if (activeCategory !== 'all' && activeCategory !== item.category) return false;
     if (searchQuery.trim() === '') return true;
     const query = searchQuery.toLowerCase();
     return (
-      item.name.toLowerCase().includes(query) ||
       item.nameEn.toLowerCase().includes(query) ||
       item.arabicName.includes(query) ||
       item.notesEn.toLowerCase().includes(query) ||
@@ -113,7 +69,6 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
     );
   });
 
-  // Sorting
   const sortedMusks = [...filteredMusks].sort((a, b) => {
     if (sortBy === 'price-asc') return a.price - b.price;
     if (sortBy === 'price-desc') return b.price - a.price;
@@ -180,6 +135,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
               <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gold/60" />
               <input
                 type="text"
+                aria-label={t(language, 'Search catalog', 'البحث في المتجر')}
                 placeholder={
                   language === 'ar'
                     ? 'ابحث عن عطر، مسك، مكياج، سيروم، عود أو هدية...'
@@ -194,6 +150,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
             </div>
 
             <select
+              aria-label={t(language, 'Sort products', 'ترتيب المنتجات')}
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as 'featured' | 'price-asc' | 'price-desc')}
               className="bg-burgundy-950/85 border border-gold/30 rounded-full px-4 py-2.5 text-xs text-champagne font-cinzel uppercase tracking-wider focus:outline-none focus:border-gold cursor-pointer"
@@ -210,13 +167,14 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
             </select>
           </div>
 
-          {/* Category Filter Pills (All Luxury Perfumery & Beauty Departments) */}
+          {/* Category Filter Pills */}
           <div className="flex flex-wrap items-center justify-center gap-2 mt-8">
             {categories.map((tab) => {
               const isActive = activeCategory === tab.id;
               return (
                 <button
                   key={tab.id}
+                  type="button"
                   onClick={() => handleCategoryChange(tab.id)}
                   className={`px-4 py-2 rounded-full text-xs transition-all duration-300 border ${
                     isActive
@@ -246,32 +204,37 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
         {/* PRODUCTS GRID */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-7">
           
-          {/* 1. Extended Beauty & Perfumery Collections FIRST when viewing specific beauty category, or alongside Musks */}
+          {/* 1. Extended Beauty & Perfumery Collections */}
           {sortedExtended.map((item) => {
             const disp = getItemDisplay(item, language);
             const stock = item.stock ?? 20;
+            const inCartQty = getCartQtyForId(item.id);
             const isSoldOut = stock <= 0;
-            const stockLimitReached = !isSoldOut && getCartQtyForId(item.id) >= stock;
+            const stockLimitReached = !isSoldOut && inCartQty >= stock;
+
             return (
               <div
                 key={item.id}
-                className="group glass-panel rounded-3xl p-5 border border-gold/25 hover:border-gold transition-all duration-500 flex flex-col justify-between hover:-translate-y-1.5 hover:shadow-[0_20px_45px_rgba(0,0,0,0.85)] relative bg-gradient-to-b from-burgundy-900/45 to-burgundy-950/90"
+                className={`group glass-panel rounded-3xl p-5 border transition-all duration-500 flex flex-col justify-between relative bg-gradient-to-b from-burgundy-900/45 to-burgundy-950/90 ${
+                  isSoldOut
+                    ? 'border-white/15 opacity-75'
+                    : 'border-gold/25 hover:border-gold hover:-translate-y-1.5 hover:shadow-[0_20px_45px_rgba(0,0,0,0.85)]'
+                }`}
               >
-                {/* Badge */}
+                {/* Badge / Sold Out */}
                 <div className="absolute top-4 right-4 z-20">
-                  <span
-                    className={`text-[9px] font-cinzel uppercase px-2.5 py-1 rounded-full shadow-md backdrop-blur-md border ${
-                      isSoldOut
-                        ? 'bg-rose-950/95 border-rose-500/60 text-rose-300 font-bold'
-                        : 'bg-burgundy-950/90 border-gold/45 text-gold'
-                    }`}
-                  >
-                    {isSoldOut ? (language === 'ar' ? 'نفدت الكمية' : 'Sold Out') : disp.tag}
-                  </span>
+                  {isSoldOut ? (
+                    <span className="text-[9px] font-cinzel uppercase bg-rose-950/95 border border-rose-500/60 text-rose-200 px-2.5 py-1 rounded-full shadow-md font-bold">
+                      {t(language, 'Sold Out', 'نفدت الكمية', 'Sold Out • نفدت الكمية')}
+                    </span>
+                  ) : (
+                    <span className="text-[9px] font-cinzel uppercase bg-burgundy-950/90 border border-gold/45 text-gold px-2.5 py-1 rounded-full shadow-md backdrop-blur-md">
+                      {disp.tag}
+                    </span>
+                  )}
                 </div>
 
                 <div>
-                  {/* High-Resolution Editorial Product Image */}
                   <div
                     className="h-52 w-full rounded-2xl overflow-hidden border border-gold/30 shadow-xl cursor-pointer relative bg-burgundy-950"
                     onClick={() => onQuickView(item)}
@@ -286,20 +249,8 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                       className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-burgundy-950/70 via-transparent to-transparent opacity-70 group-hover:opacity-40 transition-opacity" />
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onQuickView(item);
-                      }}
-                      className="absolute bottom-2.5 right-2.5 p-2 rounded-full bg-burgundy-950/85 border border-gold/40 text-gold opacity-0 group-hover:opacity-100 transition-opacity"
-                      title="Quick View"
-                    >
-                      <Eye className="w-3.5 h-3.5" />
-                    </button>
                   </div>
 
-                  {/* Product Titles (Bilingual / EN / AR hierarchy) */}
                   <div className="mt-4 space-y-1">
                     <span className="text-[10px] font-cinzel uppercase text-gold tracking-wider block truncate">
                       {disp.categoryLabel}
@@ -313,7 +264,6 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                       {disp.primaryTitle}
                     </h3>
 
-                    {/* Secondary Rank Comprehension Line (Arabic in Bilingual mode, or Latin in AR mode) */}
                     {disp.secondaryTitle && (
                       <div
                         className={`${
@@ -330,7 +280,6 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                       {disp.desc}
                     </p>
 
-                    {/* In Bilingual mode, subtle 2nd-rank Arabic description for full clarity */}
                     {language === 'bilingual' && disp.secondaryDesc && (
                       <p
                         dir="rtl"
@@ -360,9 +309,14 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
 
                     <div className="flex items-center gap-1.5">
                       <button
+                        type="button"
                         onClick={() => onQuickView(item)}
+                        aria-label={t(
+                          language,
+                          `Quick view ${item.nameEn}`,
+                          `معاينة سريعة لـ ${item.arabicName}`
+                        )}
                         className="p-2.5 rounded-full glass-panel border border-gold/30 text-gold hover:border-gold hover:text-white transition-all"
-                        title="Quick View"
                       >
                         <Eye className="w-3.5 h-3.5" />
                       </button>
@@ -371,6 +325,11 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                         type="button"
                         disabled={isSoldOut || stockLimitReached}
                         onClick={() => onAddToCart(item)}
+                        aria-label={t(
+                          language,
+                          `Add ${item.nameEn} to bag`,
+                          `أضف ${item.arabicName} إلى الحقيبة`
+                        )}
                         className="px-3.5 py-2 rounded-full bg-gold/20 hover:bg-gold text-gold hover:text-burgundy-950 border border-gold/45 font-cinzel text-[10px] font-bold uppercase tracking-wider transition-all shadow-md flex items-center gap-1 disabled:opacity-40 disabled:pointer-events-none"
                       >
                         <Plus className="w-3.5 h-3.5" />
@@ -382,7 +341,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                             : stockLimitReached
                             ? language === 'ar'
                               ? 'الحد الأقصى'
-                              : 'Max'
+                              : 'Max Stock'
                             : language === 'ar'
                             ? 'أضف'
                             : 'Add'}
@@ -391,7 +350,6 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                     </div>
                   </div>
 
-                  {/* Direct Product Card WhatsApp Button */}
                   <WhatsAppProductButton
                     productName={item.nameEn}
                     arabicName={item.arabicName}
@@ -409,27 +367,33 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
           {sortedMusks.map((musk) => {
             const disp = getMuskDisplay(musk, language);
             const stock = musk.stock ?? 20;
+            const inCartQty = getCartQtyForId(musk.id);
             const isSoldOut = stock <= 0;
-            const stockLimitReached = !isSoldOut && getCartQtyForId(musk.id) >= stock;
+            const stockLimitReached = !isSoldOut && inCartQty >= stock;
+
             return (
               <div
                 key={musk.id}
-                className="group glass-panel rounded-3xl p-5 border border-gold/25 hover:border-gold/70 transition-all duration-500 flex flex-col justify-between hover:-translate-y-1.5 hover:shadow-[0_20px_45px_rgba(0,0,0,0.85)] relative bg-gradient-to-b from-burgundy-900/45 to-burgundy-950/90"
+                className={`group glass-panel rounded-3xl p-5 border transition-all duration-500 flex flex-col justify-between relative bg-gradient-to-b from-burgundy-900/45 to-burgundy-950/90 ${
+                  isSoldOut
+                    ? 'border-white/15 opacity-75'
+                    : 'border-gold/25 hover:border-gold/70 hover:-translate-y-1.5 hover:shadow-[0_20px_45px_rgba(0,0,0,0.85)]'
+                }`}
               >
                 {/* Badge */}
                 <div className="absolute top-4 right-4 z-20">
-                  <span
-                    className={`text-[9px] font-cinzel uppercase px-2.5 py-1 rounded-full shadow-md border ${
-                      isSoldOut
-                        ? 'bg-rose-950/95 border-rose-500/60 text-rose-300 font-bold'
-                        : 'bg-burgundy-950/90 border-gold/40 text-gold'
-                    }`}
-                  >
-                    {isSoldOut ? (language === 'ar' ? 'نفدت الكمية' : 'Sold Out') : disp.badge}
-                  </span>
+                  {isSoldOut ? (
+                    <span className="text-[9px] font-cinzel uppercase bg-rose-950/95 border border-rose-500/60 text-rose-200 px-2.5 py-1 rounded-full shadow-md font-bold">
+                      {t(language, 'Sold Out', 'نفدت الكمية', 'Sold Out • نفدت الكمية')}
+                    </span>
+                  ) : (
+                    <span className="text-[9px] font-cinzel uppercase bg-burgundy-950/90 border border-gold/40 text-gold px-2.5 py-1 rounded-full shadow-md">
+                      {disp.badge}
+                    </span>
+                  )}
                 </div>
 
-                {/* Clickable Area for focus & visual */}
+                {/* Clickable Area */}
                 <div
                   className="cursor-pointer"
                   onClick={() => {
@@ -443,7 +407,6 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                   </div>
 
                   <div className="text-center mt-2 space-y-1">
-                    {/* Primary Title */}
                     <h3
                       className={`${
                         language === 'ar' ? 'font-arabic-ui text-lg' : 'font-cinzel text-base'
@@ -452,7 +415,6 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                       {disp.primaryTitle}
                     </h3>
 
-                    {/* Secondary Title (Arabic in Bilingual mode so Latin leads design while Arabic ensures comprehension) */}
                     {disp.secondaryTitle && (
                       <div
                         className={
@@ -502,9 +464,14 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
 
                     <div className="flex items-center gap-1.5">
                       <button
+                        type="button"
                         onClick={() => onQuickView(musk)}
+                        aria-label={t(
+                          language,
+                          `Quick view ${musk.nameEn}`,
+                          `معاينة سريعة لـ ${musk.arabicName}`
+                        )}
                         className="p-2 rounded-full glass-panel border border-gold/30 text-gold hover:border-gold hover:text-white transition-all"
-                        title="Quick View"
                       >
                         <Eye className="w-3.5 h-3.5" />
                       </button>
@@ -513,8 +480,12 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                         type="button"
                         disabled={isSoldOut}
                         onClick={() => onOpenEngravingModal(musk)}
-                        className="p-2 rounded-full glass-panel border border-gold/30 text-gold hover:border-gold hover:text-white transition-all disabled:opacity-40 disabled:pointer-events-none"
-                        title="24K Gold Engraving"
+                        aria-label={t(
+                          language,
+                          `Engrave ${musk.nameEn} in 24K gold`,
+                          `نقش ذهبي خاص على زجاجة ${musk.arabicName}`
+                        )}
+                        className="p-2 rounded-full glass-panel border border-gold/30 text-gold hover:border-gold hover:text-white transition-all disabled:opacity-35 disabled:pointer-events-none"
                       >
                         <Feather className="w-3.5 h-3.5" />
                       </button>
@@ -523,8 +494,12 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                         type="button"
                         disabled={isSoldOut || stockLimitReached}
                         onClick={() => onAddToCart(musk)}
+                        aria-label={t(
+                          language,
+                          `Add ${musk.nameEn} to bag`,
+                          `أضف ${musk.arabicName} إلى الحقيبة`
+                        )}
                         className="px-3 py-2 rounded-full bg-gold/20 hover:bg-gold text-gold hover:text-burgundy-950 border border-gold/45 font-cinzel text-[10px] font-bold uppercase tracking-wider transition-all shadow-md flex items-center gap-1 disabled:opacity-40 disabled:pointer-events-none"
-                        title="Add to Bag"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         <span>
@@ -544,7 +519,6 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                     </div>
                   </div>
 
-                  {/* Direct Product Card WhatsApp Button */}
                   <WhatsAppProductButton
                     productName={musk.nameEn}
                     arabicName={musk.arabicName}
@@ -560,7 +534,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
 
         </div>
 
-        {/* Empty state when search produces no results */}
+        {/* Empty state */}
         {sortedMusks.length === 0 && sortedExtended.length === 0 && (
           <div className="text-center py-20">
             <Sparkles className="w-10 h-10 text-gold/40 mx-auto mb-3" />
@@ -568,6 +542,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
               {language === 'ar' ? 'لا توجد منتجات مطابقة للبحث' : 'No matching creations found'}
             </h4>
             <button
+              type="button"
               onClick={() => {
                 setSearchQuery('');
                 setActiveCategory('all');

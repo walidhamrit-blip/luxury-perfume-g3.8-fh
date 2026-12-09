@@ -225,6 +225,8 @@ export const CircularCarousel: React.FC<CircularCarouselProps> = ({
 
             <div className="flex items-center gap-6 mt-6">
               <button
+                type="button"
+                aria-label={language === 'ar' ? 'العطر السابق' : 'Previous fragrance'}
                 onClick={handlePrev}
                 className="p-3 rounded-full glass-panel border border-gold/30 hover:border-gold text-gold hover:text-white transition-all hover:scale-110"
               >
@@ -236,6 +238,8 @@ export const CircularCarousel: React.FC<CircularCarouselProps> = ({
               </div>
 
               <button
+                type="button"
+                aria-label={language === 'ar' ? 'العطر التالي' : 'Next fragrance'}
                 onClick={handleNext}
                 className="p-3 rounded-full glass-panel border border-gold/30 hover:border-gold text-gold hover:text-white transition-all hover:scale-110"
               >
@@ -337,9 +341,9 @@ export const CircularCarousel: React.FC<CircularCarouselProps> = ({
                   <button
                     type="button"
                     disabled={(currentMusk.stock ?? 20) <= 0}
+                    aria-label={language === 'ar' ? 'نقش ذهبي عيار ٢٤' : '24K Gold Engraving'}
                     onClick={() => onOpenEngravingModal(currentMusk)}
                     className="p-3 rounded-full glass-panel border border-gold/40 text-gold hover:border-gold hover:text-white transition-all disabled:opacity-40 disabled:pointer-events-none"
-                    title="24K Gold Engraving"
                   >
                     <Feather className="w-4 h-4" />
                   </button>

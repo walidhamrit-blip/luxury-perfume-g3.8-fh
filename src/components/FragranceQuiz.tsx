@@ -4,6 +4,7 @@ import { MuskFragrance } from '../types';
 import { luxuryAudio } from '../services/audio';
 import { useStore } from '../context/StoreContext';
 import { LOCALIZED_QUIZ_QUESTIONS, getMuskDisplay, t } from '../utils/i18n';
+import { useAccessibleModal } from '../utils/useAccessibleModal';
 
 interface FragranceQuizProps {
   isOpen: boolean;
@@ -22,6 +23,7 @@ export const FragranceQuiz: React.FC<FragranceQuizProps> = ({
   const [currentStep, setCurrentStep] = useState(0);
   const [selectedAnswers, setSelectedAnswers] = useState<string[]>([]);
   const [resultMusk, setResultMusk] = useState<MuskFragrance | null>(null);
+  const modalRef = useAccessibleModal(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -56,6 +58,9 @@ export const FragranceQuiz: React.FC<FragranceQuizProps> = ({
       onClick={onClose}
     >
       <div
+        ref={modalRef}
+        role="dialog"
+        aria-modal="true"
         aria-label={t(language, 'Bespoke Olfactory Quiz', 'اختبار البصمة العطرية الشخصي')}
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}

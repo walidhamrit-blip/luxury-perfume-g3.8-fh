@@ -2,6 +2,7 @@ import React from 'react';
 import { MessageCircle } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { luxuryAudio } from '../services/audio';
+import { t } from '../utils/i18n';
 
 interface WhatsAppButtonProps {
   productName: string;
@@ -37,17 +38,14 @@ export const WhatsAppProductButton: React.FC<WhatsAppButtonProps> = ({
       });
 
   const disabledReason = outOfStock
-    ? language === 'ar'
-      ? 'نفدت الكمية'
-      : language === 'en'
-      ? 'Out of Stock'
-      : 'Out of Stock • نفدت الكمية'
+    ? t(language, 'Out of Stock', 'نفدت الكمية', 'Out of Stock • نفدت الكمية')
     : !hasValidWhatsApp
-    ? language === 'ar'
-      ? 'خدمة واتساب غير مفعّلة حالياً'
-      : language === 'en'
-      ? 'WhatsApp Concierge Not Configured'
-      : 'WhatsApp Not Configured • واتساب غير مفعّل'
+    ? t(
+        language,
+        'WhatsApp Concierge Not Configured',
+        'خدمة واتساب غير مفعّلة حالياً',
+        'WhatsApp Not Configured • واتساب غير مفعّل'
+      )
     : '';
 
   const handleClick = () => {
@@ -112,9 +110,9 @@ export const WhatsAppProductButton: React.FC<WhatsAppButtonProps> = ({
         target="_blank"
         rel="noopener noreferrer"
         onClick={handleClick}
-        aria-label={language === 'ar' ? `اطلب ${arabicName || productName} عبر واتساب` : `Order ${productName} via WhatsApp`}
+        aria-label={t(language, `Order ${productName} via WhatsApp`, `اطلب ${arabicName || productName} عبر واتساب`)}
         className={`p-2.5 rounded-full bg-[#128C7E]/25 hover:bg-[#25D366] text-[#4ade80] hover:text-[#081c15] border border-[#25D366]/45 hover:border-[#25D366] transition-all duration-300 shadow-md flex items-center justify-center ${className}`}
-        title={language === 'ar' ? 'اطلب عبر واتساب' : 'Order via WhatsApp'}
+        title={t(language, 'Order via WhatsApp', 'اطلب عبر واتساب')}
       >
         <MessageCircle className="w-4 h-4 fill-current/15" />
       </a>

@@ -10,12 +10,13 @@ import {
   Crown,
   Globe,
   Check,
+  Coins,
 } from 'lucide-react';
 import { ASSETS } from '../data/perfumes';
 import { luxuryAudio } from '../services/audio';
-import { useStore } from '../context/StoreContext';
+import { useStore, CURRENCY_SYMBOLS } from '../context/StoreContext';
 import { LanguageMode, CurrencyCode } from '../types';
-import { tAlt } from '../utils/i18n';
+import { t, tAlt } from '../utils/i18n';
 
 interface NavbarProps {
   cartCount: number;
@@ -46,8 +47,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   const dropdownRef = useRef<HTMLDivElement>(null);
   const currencyRef = useRef<HTMLDivElement>(null);
 
-  const currencies: CurrencyCode[] = ['EUR', 'USD', 'LYD', 'AED', 'SAR'];
-
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 40);
@@ -65,8 +64,19 @@ export const Navbar: React.FC<NavbarProps> = ({
         setCurrencyDropdownOpen(false);
       }
     };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setLangDropdownOpen(false);
+        setCurrencyDropdownOpen(false);
+        setMobileMenuOpen(false);
+      }
+    };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEsc);
+    };
   }, []);
 
   const langOptions: {
@@ -79,7 +89,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       id: 'bilingual',
       shortBadge: 'DUAL • EN/ع',
       title: 'Bilingual Prestige (EN + عربي)',
-      subtitle: 'Primary Latin aesthetic + Arabic subtitles',
+      subtitle: '1st-rank Latin design + Arabic clarity',
     },
     {
       id: 'en',
@@ -90,10 +100,12 @@ export const Navbar: React.FC<NavbarProps> = ({
     {
       id: 'ar',
       shortBadge: 'عربي',
-      title: 'العربية — مع اسم الدار اللاتيني',
-      subtitle: 'واجهة عربية كاملة مع حفظ LA DOLCE MAISON',
+      title: 'العربية — مع حفظ اسم الدار اللاتيني',
+      subtitle: 'واجهة عربية كاملة مع بقاء LA DOLCE MAISON',
     },
   ];
+
+  const currencies: CurrencyCode[] = ['EUR', 'USD', 'LYD', 'AED', 'SAR'];
 
   const currentLangObj = langOptions.find((l) => l.id === language) || langOptions[0];
 
@@ -101,6 +113,12 @@ export const Navbar: React.FC<NavbarProps> = ({
     luxuryAudio.playChime(1.15);
     setLanguage(mode);
     setLangDropdownOpen(false);
+  };
+
+  const handleSelectCurrency = (code: CurrencyCode) => {
+    luxuryAudio.playChime(1.15);
+    setCurrency(code);
+    setCurrencyDropdownOpen(false);
   };
 
   return (
@@ -126,7 +144,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               alt={tAlt(
                 language,
                 'LA DOLCE MAISON Royal Crest',
-                'الشعار الملكي لدار LA DOLCE MAISON'
+                'شعار دار LA DOLCE MAISON الملكي'
               )}
               width={400}
               height={400}
@@ -146,7 +164,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             ) : language === 'bilingual' ? (
               <div className="flex items-center gap-1.5 mt-0.5">
                 <span className="font-cormorant italic text-[11px] text-gold-light/80 hidden sm:inline">
-                  Haute Parfumerie & Beauté
+                  Haute Parfumerie & Couture Beauty
                 </span>
                 <span className="text-gold/40 text-[10px] hidden sm:inline">•</span>
                 <span className="font-arabic-ui text-[10px] text-gold-light/85">
@@ -202,6 +220,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </a>
 
           <button
+            type="button"
             onClick={onOpenDiscoveryModal}
             className="hover:text-gold transition-colors duration-300 py-1 flex flex-col items-center"
           >
@@ -222,6 +241,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
 
           <button
+            type="button"
             onClick={onOpenConcierge}
             className="hover:text-gold transition-colors duration-300 py-1 flex flex-col items-center"
           >
@@ -243,51 +263,17 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
         </nav>
 
-        {/* Right Action Icons: Currency, Language Switcher, Quiz, Sound, Cart */}
-        <div className="flex items-center gap-2 sm:gap-2.5">
-          {/* CURRENCY SELECTOR */}
-          <div className="relative hidden sm:block" ref={currencyRef}>
-            <button
-              type="button"
-              onClick={() => setCurrencyDropdownOpen(!currencyDropdownOpen)}
-              className="px-2.5 py-2 rounded-full glass-panel border border-gold/35 hover:border-gold text-gold text-[10px] font-cinzel font-bold tracking-wider transition-all"
-            >
-              {settings.currency}
-            </button>
-            {currencyDropdownOpen && (
-              <div
-                dir="ltr"
-                className="absolute right-0 mt-2 w-28 rounded-xl bg-[#160309]/98 backdrop-blur-2xl border border-gold/50 shadow-2xl p-1.5 z-50 space-y-1"
-              >
-                {currencies.map((code) => (
-                  <button
-                    key={code}
-                    type="button"
-                    onClick={() => {
-                      luxuryAudio.playChime(1.1);
-                      setCurrency(code);
-                      setCurrencyDropdownOpen(false);
-                    }}
-                    className={`w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-cinzel flex items-center justify-between ${
-                      settings.currency === code
-                        ? 'bg-gold/25 text-gold font-bold'
-                        : 'text-champagne/80 hover:bg-white/5'
-                    }`}
-                  >
-                    <span>{code}</span>
-                    {settings.currency === code && <Check className="w-3 h-3 text-gold" />}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+        {/* Right Action Icons: Language Switcher, Currency Converter, Quiz, Sound, Keyhole, Cart */}
+        <div className="flex items-center gap-1.5 sm:gap-2">
           
-          {/* 3-MODE LANGUAGE SELECTOR (Bilingual Prestige / English / Arabic) */}
+          {/* 3-MODE LANGUAGE SELECTOR */}
           <div className="relative" ref={dropdownRef}>
             <button
+              type="button"
               onClick={() => setLangDropdownOpen(!langDropdownOpen)}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-full glass-panel-glow border border-gold/45 hover:border-gold text-gold text-[11px] font-cinzel tracking-wider transition-all hover:scale-105 shadow-sm"
-              title="Language & Display Design Mode"
+              aria-label={t(language, 'Change language and display mode', 'تغيير اللغة ونمط العرض')}
+              aria-expanded={langDropdownOpen}
+              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-full glass-panel-glow border border-gold/45 hover:border-gold text-gold text-[11px] font-cinzel tracking-wider transition-all hover:scale-105 shadow-sm"
             >
               <Globe className="w-3.5 h-3.5 text-gold-light flex-shrink-0" />
               <span className="font-bold whitespace-nowrap">{currentLangObj.shortBadge}</span>
@@ -309,6 +295,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   return (
                     <button
                       key={opt.id}
+                      type="button"
                       onClick={() => handleSelectLanguage(opt.id)}
                       className={`w-full text-left p-2.5 rounded-xl transition-all flex items-start justify-between gap-2 border ${
                         active
@@ -332,12 +319,59 @@ export const Navbar: React.FC<NavbarProps> = ({
             )}
           </div>
 
+          {/* CURRENCY CONVERTER SELECTOR (Real rate conversion) */}
+          <div className="relative hidden sm:block" ref={currencyRef}>
+            <button
+              type="button"
+              onClick={() => setCurrencyDropdownOpen(!currencyDropdownOpen)}
+              aria-label={t(language, 'Select Currency', 'اختر العملة')}
+              aria-expanded={currencyDropdownOpen}
+              className="flex items-center gap-1 px-2.5 py-2 rounded-full glass-panel border border-gold/35 hover:border-gold text-gold-light text-[11px] font-cinzel font-bold tracking-wider transition-all"
+            >
+              <Coins className="w-3.5 h-3.5 text-gold" />
+              <span>{settings.currency}</span>
+            </button>
+
+            {currencyDropdownOpen && (
+              <div
+                dir="ltr"
+                className="absolute right-0 mt-2 w-48 rounded-2xl bg-[#160309]/98 backdrop-blur-2xl border border-gold/50 shadow-2xl p-2 z-50 space-y-1"
+              >
+                <div className="px-2.5 py-1 border-b border-gold/20 text-[10px] font-cinzel uppercase tracking-wider text-gold font-bold">
+                  Currency & Rate
+                </div>
+                {currencies.map((code) => {
+                  const active = settings.currency === code;
+                  return (
+                    <button
+                      key={code}
+                      type="button"
+                      onClick={() => handleSelectCurrency(code)}
+                      className={`w-full px-3 py-2 rounded-xl text-xs font-cinzel flex items-center justify-between transition-colors ${
+                        active
+                          ? 'bg-gold/20 text-gold font-bold border border-gold/50'
+                          : 'text-champagne/80 hover:bg-white/5'
+                      }`}
+                    >
+                      <span>
+                        {code} ({CURRENCY_SYMBOLS[code]})
+                      </span>
+                      <span className="text-[10px] text-champagne/55">
+                        ×{settings.rates[code]}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
           {/* Olfactory Quiz Trigger */}
           <button
+            type="button"
             onClick={onOpenQuiz}
-            aria-label={language === 'ar' ? 'اختبار العطر الشخصي' : 'Open Scent Finder Quiz'}
+            aria-label={t(language, 'Open Scent Finder Quiz', 'افتح اختبار العطر الشخصي')}
             className="hidden lg:flex items-center gap-1.5 px-3 py-2 rounded-full glass-panel border border-gold/30 hover:border-gold text-gold text-[11px] font-cinzel uppercase tracking-wider transition-all"
-            title="Scent Finder Quiz"
           >
             <Compass className="w-3.5 h-3.5" />
             <span className="hidden 2xl:inline">
@@ -347,31 +381,42 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Sound Toggle */}
           <button
+            type="button"
             onClick={onToggleSound}
+            aria-label={
+              soundEnabled
+                ? t(language, 'Mute ambient sound', 'كتم الصوت المحيطي')
+                : t(language, 'Enable ambient sound', 'تفعيل الصوت المحيطي')
+            }
             className={`hidden sm:flex p-2 rounded-full border transition-all ${
               soundEnabled
                 ? 'border-gold text-gold bg-gold/15 shadow-[0_0_15px_rgba(212,175,55,0.3)]'
                 : 'border-white/20 text-champagne/40 hover:text-champagne hover:border-gold/50'
             }`}
-            title="Sound Ambiance"
           >
             {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
           </button>
 
           {/* Keyhole Portal Re-lock */}
           <button
+            type="button"
             onClick={onLockPortal}
+            aria-label={t(language, 'Replay Golden Keyhole Intro', 'إعادة عرض بوابة المفتاح الذهبي')}
             className="hidden sm:flex p-2 rounded-full border border-gold/30 hover:border-gold text-gold/80 hover:text-gold transition-colors"
-            title="Keyhole Sanctuary Intro"
           >
             <Key className="w-4 h-4" />
           </button>
 
           {/* Cart Bag with Badge */}
           <button
+            type="button"
             onClick={onOpenCart}
+            aria-label={t(
+              language,
+              `Open shopping bag (${cartCount} items)`,
+              `فتح حقيبة التسوق (${cartCount} منتجات)`
+            )}
             className="relative flex items-center gap-1.5 px-3.5 py-2 rounded-full glass-panel-glow border border-gold/40 hover:border-gold text-gold transition-all duration-300 hover:scale-105 shadow-md shadow-gold/15"
-            aria-label="Shopping Bag"
           >
             <ShoppingBag className="w-4 h-4 text-gold-light" />
             <span className="hidden sm:inline font-cinzel text-xs tracking-wider uppercase font-bold text-white">
@@ -386,7 +431,14 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Mobile Menu Button */}
           <button
+            type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label={
+              mobileMenuOpen
+                ? t(language, 'Close navigation menu', 'إغلاق القائمة')
+                : t(language, 'Open navigation menu', 'فتح القائمة')
+            }
+            aria-expanded={mobileMenuOpen}
             className="xl:hidden p-2 rounded-lg text-champagne/80 hover:text-gold"
           >
             {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -398,38 +450,16 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* Mobile Menu Drawer */}
       {mobileMenuOpen && (
         <div className="xl:hidden glass-panel-glow border-t border-gold/25 px-6 py-5 mt-2 space-y-3">
-          {/* Quick Currency Switcher on Mobile */}
-          <div className="pb-3 border-b border-gold/20">
-            <div className="text-[10px] font-cinzel uppercase tracking-widest text-gold mb-2">
-              Currency / العملة
-            </div>
-            <div className="grid grid-cols-5 gap-1.5" dir="ltr">
-              {currencies.map((code) => (
-                <button
-                  key={code}
-                  type="button"
-                  onClick={() => setCurrency(code)}
-                  className={`py-1.5 rounded-lg text-[10px] font-cinzel font-bold border text-center transition-all ${
-                    settings.currency === code
-                      ? 'bg-gold text-burgundy-950 border-gold'
-                      : 'glass-panel text-champagne/80 border-gold/25'
-                  }`}
-                >
-                  {code}
-                </button>
-              ))}
-            </div>
-          </div>
-
           {/* Quick Language Switcher Pills on Mobile */}
-          <div className="pb-3 border-b border-gold/20">
-            <div className="text-[10px] font-cinzel uppercase tracking-widest text-gold mb-2">
+          <div className="pb-3 border-b border-gold/20 space-y-2.5">
+            <div className="text-[10px] font-cinzel uppercase tracking-widest text-gold">
               Language / اللغة
             </div>
             <div className="grid grid-cols-3 gap-2" dir="ltr">
               {langOptions.map((opt) => (
                 <button
                   key={opt.id}
+                  type="button"
                   onClick={() => handleSelectLanguage(opt.id)}
                   className={`py-2 px-2 rounded-xl text-[10px] font-bold border text-center transition-all ${
                     language === opt.id
@@ -438,6 +468,24 @@ export const Navbar: React.FC<NavbarProps> = ({
                   }`}
                 >
                   {opt.shortBadge}
+                </button>
+              ))}
+            </div>
+
+            {/* Mobile Currency Selector */}
+            <div className="flex items-center gap-1.5 pt-1" dir="ltr">
+              {currencies.map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => handleSelectCurrency(code)}
+                  className={`flex-1 py-1.5 rounded-lg text-[10px] font-cinzel font-bold border ${
+                    settings.currency === code
+                      ? 'bg-gold/25 border-gold text-gold'
+                      : 'border-gold/20 text-champagne/70'
+                  }`}
+                >
+                  {code}
                 </button>
               ))}
             </div>
@@ -460,6 +508,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               : 'All Beauty & Perfume Categories • الأقسام'}
           </a>
           <button
+            type="button"
             onClick={() => {
               setMobileMenuOpen(false);
               onOpenDiscoveryModal();
@@ -469,6 +518,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             {language === 'ar' ? 'صندوق إبراق الدائري الفاخر' : 'Celestial 12-Flacon Coffret'}
           </button>
           <button
+            type="button"
             onClick={() => {
               setMobileMenuOpen(false);
               onOpenQuiz();
