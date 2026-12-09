@@ -26,15 +26,19 @@ interface StoreContextValue {
   updateOrderStatus: (id: string, status: StoreOrder['status']) => void;
   updateSettings: (partial: Partial<StoreSettings>) => void;
   resetStoreDemoData: () => void;
-  // WhatsApp generator
+  hasValidWhatsApp: boolean;
+  // WhatsApp generator (returns null if WhatsApp number is not configured)
   buildWhatsAppUrl: (params: {
     productName: string;
     arabicName?: string;
     price: number;
     volume?: string;
     engraving?: string;
-  }) => string;
-  buildCartWhatsAppUrl: (items: { name: string; arabicName?: string; price: number; engraving?: string }[], total: number) => string;
+  }) => string | null;
+  buildCartWhatsAppUrl: (
+    items: { name: string; arabicName?: string; price: number; engraving?: string }[],
+    total: number
+  ) => string | null;
 }
 
 const STORAGE_KEYS = {
@@ -45,63 +49,18 @@ const STORAGE_KEYS = {
   SETTINGS: 'ldm_settings_data_v1',
 };
 
+const ENV_WHATSAPP = (import.meta.env.VITE_PUBLIC_WHATSAPP_NUMBER || '').replace(/[^0-9]/g, '');
+
 const DEFAULT_SETTINGS: StoreSettings = {
   brandLatinName: 'LA DOLCE MAISON',
-  whatsappNumber: '218910000000', // Ready to customize in Admin Panel
+  whatsappNumber: ENV_WHATSAPP,
   currencySymbol: '€',
   whatsappGreetingEn: 'Hello LA DOLCE MAISON, I would like to order:',
   whatsappGreetingAr: 'مرحباً LA DOLCE MAISON، أود الاستفسار وطلب المنتج التالي:',
   dbConnectionMode: 'local_sandbox',
-  dbEndpointUrl: 'https://your-project.supabase.co',
+  dbEndpointUrl: '',
   enablePortalIntro: true,
 };
-
-const SAMPLE_ORDERS: StoreOrder[] = [
-  {
-    id: 'ord-101',
-    orderNumber: 'LDM-894210',
-    customerName: 'Amira Al-Mansouri',
-    customerPhone: '+218 91 234 5678',
-    customerCity: 'Tripoli — Hay Al Andalus',
-    items: [
-      { id: 'grenade', name: 'Royal Pomegranate Musk', arabicName: 'مسك حب الرمان الملكي', price: 135, engraving: 'A.M • 2026' },
-      { id: 'mkp-1', name: 'Ruby Velvet Matte Lipstick', arabicName: 'أحمر شفاه مخملي ياقوتي', price: 92 },
-    ],
-    total: 227,
-    channel: 'whatsapp',
-    status: 'confirmed',
-    createdAt: '2026-12-09 08:40',
-  },
-  {
-    id: 'ord-102',
-    orderNumber: 'LDM-894211',
-    customerName: 'Nadia Benali',
-    customerPhone: '+218 92 876 5432',
-    customerCity: 'Benghazi',
-    items: [
-      { id: 'collector-12', name: 'The Celestial IBRAQ Circle (12 Flacons)', arabicName: 'المجموعة الفلكية الكاملة إبراق', price: 490 },
-    ],
-    total: 490,
-    channel: 'online',
-    status: 'shipped',
-    createdAt: '2026-12-08 19:15',
-  },
-  {
-    id: 'ord-103',
-    orderNumber: 'LDM-894212',
-    customerName: 'Salma El-Fassi',
-    customerPhone: '+218 91 555 9012',
-    customerCity: 'Tripoli',
-    items: [
-      { id: 'skin-1', name: '24K Gold & Rose Cellular Serum & Cream', arabicName: 'سيروم وكريم الإكسير الخلوي بالذهب', price: 195 },
-      { id: 'hair-1', name: 'Golden Rose Hair Mist & Silk Argan Set', arabicName: 'معطر الشعر بالورد الذهبي', price: 105 },
-    ],
-    total: 300,
-    channel: 'whatsapp',
-    status: 'pending',
-    createdAt: '2026-12-09 09:30',
-  },
-];
 
 const StoreContext = createContext<StoreContextValue | undefined>(undefined);
 
@@ -131,12 +90,13 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   });
 
+  // Orders start strictly empty (no fake SAMPLE_ORDERS)
   const [orders, setOrders] = useState<StoreOrder[]>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEYS.ORDERS);
-      return saved ? JSON.parse(saved) : SAMPLE_ORDERS;
+      return saved ? JSON.parse(saved) : [];
     } catch {
-      return SAMPLE_ORDERS;
+      return [];
     }
   });
 
@@ -219,7 +179,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const resetStoreDemoData = () => {
     setMusks(MUSK_COLLECTION);
     setCollections(EXTENDED_COLLECTIONS);
-    setOrders(SAMPLE_ORDERS);
+    setOrders([]);
     setSettings(DEFAULT_SETTINGS);
     localStorage.removeItem(STORAGE_KEYS.MUSKS);
     localStorage.removeItem(STORAGE_KEYS.COLLECTIONS);
@@ -227,7 +187,8 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     localStorage.removeItem(STORAGE_KEYS.SETTINGS);
   };
 
-  const cleanPhone = settings.whatsappNumber.replace(/[^0-9]/g, '');
+  const cleanPhone = (settings.whatsappNumber || '').replace(/[^0-9]/g, '');
+  const hasValidWhatsApp = cleanPhone.length >= 8;
 
   const buildWhatsAppUrl = ({
     productName,
@@ -241,7 +202,8 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     price: number;
     volume?: string;
     engraving?: string;
-  }) => {
+  }): string | null => {
+    if (!hasValidWhatsApp) return null;
     let msg = '';
     if (language === 'ar') {
       msg = `${settings.whatsappGreetingAr}\n✦ *LA DOLCE MAISON*\n• المنتج: ${arabicName || productName} (${productName})\n• الحجم: ${volume || ''}\n• السعر: ${price} ${settings.currencySymbol}`;
@@ -250,7 +212,6 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       msg = `${settings.whatsappGreetingEn}\n✦ *LA DOLCE MAISON*\n• Creation: ${productName}\n• Volume: ${volume || ''}\n• Price: ${price} ${settings.currencySymbol}`;
       if (engraving) msg += `\n• Gold Engraving: ${engraving}`;
     } else {
-      // Bilingual prestige message
       msg = `✦ *LA DOLCE MAISON* ✦\n${settings.whatsappGreetingEn}\n${settings.whatsappGreetingAr}\n\n• *${productName}*${arabicName ? ` | ${arabicName}` : ''}\n• ${volume || ''} — *${price} ${settings.currencySymbol}*`;
       if (engraving) msg += `\n• Engraving / نقش: ${engraving}`;
     }
@@ -260,7 +221,8 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const buildCartWhatsAppUrl = (
     items: { name: string; arabicName?: string; price: number; engraving?: string }[],
     total: number
-  ) => {
+  ): string | null => {
+    if (!hasValidWhatsApp) return null;
     const lines = items
       .map(
         (i, idx) =>
@@ -289,6 +251,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         collections,
         orders,
         settings,
+        hasValidWhatsApp,
         addProduct,
         updateProduct,
         deleteProduct,

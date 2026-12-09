@@ -849,7 +849,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({ isOpen
                         type="text"
                         value={settings.whatsappNumber}
                         onChange={(e) => updateSettings({ whatsappNumber: e.target.value })}
-                        placeholder="Ex: 218910000000"
+                        placeholder="e.g. country code + digits"
                         className="w-full bg-burgundy-950 border border-emerald-500/45 rounded-xl px-4 py-2.5 text-xs text-white"
                       />
                     </div>

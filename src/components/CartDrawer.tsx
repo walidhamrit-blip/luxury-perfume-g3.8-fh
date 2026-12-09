@@ -330,20 +330,35 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 </span>
               </button>
 
-              <a
-                href={whatsappCartHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={handleWhatsAppCartCheckout}
-                className="w-full py-3 rounded-full bg-gradient-to-r from-[#0f5132] via-[#198754] to-[#146c43] hover:to-[#25D366] text-white border border-[#4ade80]/50 font-cinzel text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all"
-              >
-                <MessageCircle className="w-4 h-4 text-[#a7f3d0]" />
-                <span>
-                  {language === 'ar'
-                    ? 'إرسال الحقيبة كاملة عبر واتساب'
-                    : 'Order Entire Bag via WhatsApp • واتساب'}
-                </span>
-              </a>
+              {whatsappCartHref ? (
+                <a
+                  href={whatsappCartHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={handleWhatsAppCartCheckout}
+                  className="w-full py-3 rounded-full bg-gradient-to-r from-[#0f5132] via-[#198754] to-[#146c43] hover:to-[#25D366] text-white border border-[#4ade80]/50 font-cinzel text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all"
+                >
+                  <MessageCircle className="w-4 h-4 text-[#a7f3d0]" />
+                  <span>
+                    {language === 'ar'
+                      ? 'إرسال الحقيبة كاملة عبر واتساب'
+                      : 'Order Entire Bag via WhatsApp • واتساب'}
+                  </span>
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  disabled
+                  className="w-full py-3 rounded-full bg-burgundy-950/60 text-champagne/45 border border-white/15 cursor-not-allowed font-cinzel text-[10px] uppercase tracking-wider flex items-center justify-center gap-2"
+                >
+                  <MessageCircle className="w-4 h-4 opacity-50" />
+                  <span>
+                    {language === 'ar'
+                      ? 'خدمة واتساب غير مفعّلة حالياً'
+                      : 'WhatsApp Concierge Not Configured'}
+                  </span>
+                </button>
+              )}
 
               <div className="flex items-center gap-1.5 text-[10px] text-champagne/55 justify-center pt-1">
                 <ShieldCheck className="w-3.5 h-3.5 text-gold" />
