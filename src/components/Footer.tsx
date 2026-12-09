@@ -1,14 +1,10 @@
 import React, { useState } from 'react';
-import { Mail, Check, ArrowRight, ShieldCheck, MapPin, Sparkles, Shield } from 'lucide-react';
+import { Mail, Check, ArrowRight, ShieldCheck, MapPin, Sparkles } from 'lucide-react';
 import { ASSETS } from '../data/perfumes';
 import { luxuryAudio } from '../services/audio';
 import { useStore } from '../context/StoreContext';
 
-interface FooterProps {
-  onOpenAdmin?: () => void;
-}
-
-export const Footer: React.FC<FooterProps> = ({ onOpenAdmin }) => {
+export const Footer: React.FC = () => {
   const { language } = useStore();
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterDone, setNewsletterDone] = useState(false);
@@ -143,25 +139,34 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin }) => {
             </ul>
           </div>
 
-          {/* Col 4: Services & Admin Access */}
+          {/* Col 4: Services */}
           <div className="space-y-3">
             <h4 className="font-cinzel text-xs uppercase tracking-widest text-gold font-bold">
-              {language === 'ar' ? 'خدمات الدار والإدارة' : 'VIP Concierge & Admin'}
+              {language === 'ar' ? 'خدمات الدار الملكية' : 'VIP Maison Services'}
             </h4>
             <ul className="space-y-1.5 text-xs text-champagne/70 font-light">
-              <li><span>Direct WhatsApp Instant Ordering</span></li>
-              <li><span>Complimentary 24K Bottle Engraving</span></li>
-              <li><span>Ceremonial Bridal & VIP Gift Trunks</span></li>
+              <li>
+                <span>
+                  {language === 'ar'
+                    ? 'طلب فوري ومباشر عبر واتساب'
+                    : 'Direct WhatsApp Instant Ordering'}
+                </span>
+              </li>
+              <li>
+                <span>
+                  {language === 'ar'
+                    ? 'حفر مجاني بالذهب عيار ٢٤ على الزجاجة'
+                    : 'Complimentary 24K Bottle Engraving'}
+                </span>
+              </li>
+              <li>
+                <span>
+                  {language === 'ar'
+                    ? 'صناديق هدايا ملكية للعرائس والمناسبات'
+                    : 'Ceremonial Bridal & VIP Gift Trunks'}
+                </span>
+              </li>
             </ul>
-            {onOpenAdmin && (
-              <button
-                onClick={onOpenAdmin}
-                className="mt-2 px-4 py-2 rounded-full bg-gold/15 hover:bg-gold text-gold hover:text-burgundy-950 border border-gold/40 font-cinzel text-[10px] uppercase tracking-wider font-bold transition-all inline-flex items-center gap-1.5"
-              >
-                <Shield className="w-3.5 h-3.5" />
-                <span>{language === 'ar' ? 'لوحة تحكم الإدارة' : 'Store Admin Panel'}</span>
-              </button>
-            )}
           </div>
 
         </div>

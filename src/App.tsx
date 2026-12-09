@@ -38,9 +38,7 @@ import { FragranceQuiz } from './components/FragranceQuiz';
 import { DiscoveryModal } from './components/DiscoveryModal';
 import { QuickViewModal } from './components/QuickViewModal';
 import { PrivateConciergeModal } from './components/PrivateConciergeModal';
-const AdminDashboardModal = React.lazy(() =>
-  import('./components/AdminDashboardModal').then((m) => ({ default: m.AdminDashboardModal }))
-);
+const AdminRouteView = React.lazy(() => import('./components/AdminRouteView'));
 import { WhatsAppProductButton } from './components/WhatsAppProductButton';
 
 const BoutiqueShell: React.FC = () => {
@@ -64,7 +62,10 @@ const BoutiqueShell: React.FC = () => {
   const [isDiscoveryModalOpen, setIsDiscoveryModalOpen] = useState<boolean>(false);
   const [quickViewItem, setQuickViewItem] = useState<MuskFragrance | CollectionItem | null>(null);
   const [isConciergeOpen, setIsConciergeOpen] = useState<boolean>(false);
-  const [isAdminOpen, setIsAdminOpen] = useState<boolean>(false);
+
+  const isAdminPath =
+    typeof window !== 'undefined' &&
+    (window.location.pathname === '/admin' || window.location.pathname.startsWith('/admin/'));
 
   // Toggle Sound State
   const handleToggleSound = () => {
@@ -127,6 +128,14 @@ const BoutiqueShell: React.FC = () => {
     luxuryAudio.setMuted(!soundEnabled);
   }, [soundEnabled]);
 
+  if (isAdminPath) {
+    return (
+      <React.Suspense fallback={<div className="min-h-screen bg-[#0d0104]" />}>
+        <AdminRouteView />
+      </React.Suspense>
+    );
+  }
+
   const beautyDepartments = [
     {
       titleEn: 'Couture Makeup',
@@ -180,7 +189,6 @@ const BoutiqueShell: React.FC = () => {
         onOpenQuiz={() => setIsQuizOpen(true)}
         onOpenDiscoveryModal={() => setIsDiscoveryModalOpen(true)}
         onOpenConcierge={() => setIsConciergeOpen(true)}
-        onOpenAdmin={() => setIsAdminOpen(true)}
         onLockPortal={handleLockPortal}
         soundEnabled={soundEnabled}
         onToggleSound={handleToggleSound}
@@ -718,7 +726,7 @@ const BoutiqueShell: React.FC = () => {
       </main>
 
       {/* 10. PIED DE PAGE IMPÉRIAL */}
-      <Footer onOpenAdmin={() => setIsAdminOpen(true)} />
+      <Footer />
 
       {/* ============================================================ */}
       {/* 11. MODALS, CART & FULL STORE ADMIN SUITE */}
@@ -769,15 +777,6 @@ const BoutiqueShell: React.FC = () => {
         isOpen={isConciergeOpen}
         onClose={() => setIsConciergeOpen(false)}
       />
-
-      {isAdminOpen && (
-        <React.Suspense fallback={null}>
-          <AdminDashboardModal
-            isOpen={isAdminOpen}
-            onClose={() => setIsAdminOpen(false)}
-          />
-        </React.Suspense>
-      )}
 
     </div>
   );

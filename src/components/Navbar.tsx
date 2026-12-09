@@ -9,7 +9,6 @@ import {
   Compass,
   Crown,
   Globe,
-  Shield,
   Check,
 } from 'lucide-react';
 import { ASSETS } from '../data/perfumes';
@@ -23,7 +22,6 @@ interface NavbarProps {
   onOpenQuiz: () => void;
   onOpenDiscoveryModal: () => void;
   onOpenConcierge: () => void;
-  onOpenAdmin: () => void;
   onLockPortal: () => void;
   soundEnabled: boolean;
   onToggleSound: () => void;
@@ -35,7 +33,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenQuiz,
   onOpenDiscoveryModal,
   onOpenConcierge,
-  onOpenAdmin,
   onLockPortal,
   soundEnabled,
   onToggleSound,
@@ -287,24 +284,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             )}
           </div>
 
-          {/* ADMIN DASHBOARD TRIGGER */}
-          <button
-            onClick={() => {
-              luxuryAudio.playChime(1.2);
-              onOpenAdmin();
-            }}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-full bg-burgundy-900/90 border border-gold/40 hover:border-gold hover:bg-gold hover:text-burgundy-950 text-gold-light text-[11px] font-cinzel uppercase tracking-wider transition-all shadow-md"
-            title="Panneau d'Administration Boutique & Base de données"
-          >
-            <Shield className="w-3.5 h-3.5" />
-            <span className="hidden md:inline font-bold">
-              {language === 'ar' ? 'لوحة التحكم' : 'Admin'}
-            </span>
-          </button>
-
           {/* Olfactory Quiz Trigger */}
           <button
             onClick={onOpenQuiz}
+            aria-label={language === 'ar' ? 'اختبار العطر الشخصي' : 'Open Scent Finder Quiz'}
             className="hidden lg:flex items-center gap-1.5 px-3 py-2 rounded-full glass-panel border border-gold/30 hover:border-gold text-gold text-[11px] font-cinzel uppercase tracking-wider transition-all"
             title="Scent Finder Quiz"
           >
@@ -423,20 +406,6 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             <Compass className="w-4 h-4" />
             <span>{language === 'ar' ? 'اكتشف عطرك المناسب' : 'Olfactory Profile Quiz'}</span>
-          </button>
-          <button
-            onClick={() => {
-              setMobileMenuOpen(false);
-              onOpenAdmin();
-            }}
-            className="block text-left w-full font-cinzel text-xs uppercase tracking-widest text-gold-light py-2 px-3 rounded-xl bg-gold/15 border border-gold/40 flex items-center gap-2"
-          >
-            <Shield className="w-4 h-4 text-gold" />
-            <span>
-              {language === 'ar'
-                ? 'لوحة تحكم المتجر والإدارة (Admin)'
-                : 'Store Admin Dashboard • لوحة التحكم'}
-            </span>
           </button>
         </div>
       )}
