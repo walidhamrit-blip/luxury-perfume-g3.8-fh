@@ -59,6 +59,18 @@ DATABASE_URL="postgresql://..." npm run db:seed
 
 ---
 
+## Static deployment on GitHub Pages
+
+The repository includes a GitHub Actions workflow at `.github/workflows/pages.yml`. After this branch is merged into `main`, enable Pages in the GitHub repository under **Settings → Pages → Build and deployment → Source: GitHub Actions**. The workflow builds to `/luxury-perfume-g3.8-fh/` and deploys the static site on pushes to `main` that modify the catalog, app, or build files. Its public address will be `https://<owner>.github.io/luxury-perfume-g3.8-fh/`.
+
+To update catalog prices without a database, edit `data/catalog.json` on GitHub and commit the change to `main`; Actions automatically rebuilds and republishes. Keep product IDs matched with IDs in `src/data/perfumes.ts`. Optionally define a repository variable named `CATALOG_SOURCE_URL` under **Settings → Secrets and variables → Actions → Variables** to fetch an HTTPS JSON source during each build instead. GitHub Pages only hosts static files: `/api/*`, the admin login, server-side order/lead persistence, uploads, and `/api/rebuild` do not run there. The storefront can still link orders to WhatsApp, but there is no server-side checkout/database.
+
+## Catalog JSON source & automatic rebuilds (no catalog database required)
+
+`data/catalog.json` is the build-time source of truth for editable catalog fields. The generator validates unique product IDs, prices and stock, then emits `src/data/generated/catalog-overrides.json`; the React app overlays those values on its rich bundled product descriptions. This keeps the storefront static while making prices and stock easy to maintain outside the code. The JSON shape is `{ "products": [{ "id": "grenade", "price": 135, "stock": 24 }] }`. Product IDs must match IDs in `src/data/perfumes.ts`. Set server-side `CATALOG_SOURCE_URL` to an HTTPS JSON endpoint to fetch the file during each build, or edit `data/catalog.json` and commit the change.
+
+Every production build runs `npm run catalog:generate` before TypeScript/Vite. To trigger a fresh Vercel build when the upstream catalog changes, create a Vercel Deploy Hook and configure `VERCEL_DEPLOY_HOOK_URL`, plus a strong random `CATALOG_WEBHOOK_SECRET`. The catalog provider should POST to `/api/rebuild` with `x-catalog-secret: <secret>`. The endpoint validates the secret using a timing-safe comparison and triggers the deploy hook; it does not accept catalog data or expose the hook URL. The next build fetches `CATALOG_SOURCE_URL` and updates the generated static bundle. Keep both secrets server-side and never use `VITE_` prefixes.
+
 ## 3. Local Development
 
 - **Frontend UI preview**:

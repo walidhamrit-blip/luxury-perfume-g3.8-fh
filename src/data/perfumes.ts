@@ -1,20 +1,22 @@
 import { MuskFragrance, CollectionItem, CollectorCarouselSet } from '../types';
 
+const publicAsset = (path: string) => `${import.meta.env.BASE_URL}${path}`;
+
 export const ASSETS = {
-  logoFull: "/images/logo_crest.webp",
-  keyholeShield: "/images/keyhole_portal.webp",
-  bottleRed: "/images/ibraq_grenade.webp",
-  bottleBlue: "/images/ibraq_power.webp",
-  carousel: "/images/ibraq_carousel.webp",
-  artMaison: "/images/haute_art_maison.webp",
-  makeupLuxe: "/images/cat_makeup_luxe.jpg",
-  eyeshadowPalette: "/images/cat_eyeshadow_palette.jpg",
-  skincareSerum: "/images/cat_skincare_serum.jpg",
-  hairMist: "/images/cat_hair_mist.jpg",
-  oudAttar: "/images/cat_oud_attar.jpg",
-  giftCoffret: "/images/cat_gift_coffret.jpg",
-  bathRitual: "/images/cat_bath_ritual.jpg",
-  extraitFlacon: "/images/cat_extrait_flacon.jpg",
+  logoFull: publicAsset("images/logo_crest.webp"),
+  keyholeShield: publicAsset("images/keyhole_portal.webp"),
+  bottleRed: publicAsset("images/ibraq_grenade.webp"),
+  bottleBlue: publicAsset("images/ibraq_power.webp"),
+  carousel: publicAsset("images/ibraq_carousel.webp"),
+  artMaison: publicAsset("images/haute_art_maison.webp"),
+  makeupLuxe: publicAsset("images/cat_makeup_luxe.jpg"),
+  eyeshadowPalette: publicAsset("images/cat_eyeshadow_palette.jpg"),
+  skincareSerum: publicAsset("images/cat_skincare_serum.jpg"),
+  hairMist: publicAsset("images/cat_hair_mist.jpg"),
+  oudAttar: publicAsset("images/cat_oud_attar.jpg"),
+  giftCoffret: publicAsset("images/cat_gift_coffret.jpg"),
+  bathRitual: publicAsset("images/cat_bath_ritual.jpg"),
+  extraitFlacon: publicAsset("images/cat_extrait_flacon.jpg"),
 };
 
 export const MUSK_COLLECTION: MuskFragrance[] = [

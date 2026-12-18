@@ -9,6 +9,17 @@ import {
   StoreSettings,
 } from '../types';
 import { MUSK_COLLECTION, EXTENDED_COLLECTIONS } from '../data/perfumes';
+import catalogOverrides from '../data/generated/catalog-overrides.json';
+
+const applyCatalogOverrides = <T extends { id: string; price?: number; stock?: number }>(items: T[]): T[] => {
+  const overrides = new Map(catalogOverrides.map((item) => [item.id, item]));
+  return items.map((item) => {
+    const override = overrides.get(item.id);
+    return override ? { ...item, ...(override.price !== undefined ? { price: override.price } : {}), ...(override.stock !== undefined ? { stock: override.stock } : {}) } : item;
+  });
+};
+const BUILD_MUSKS = applyCatalogOverrides(MUSK_COLLECTION);
+const BUILD_COLLECTIONS = applyCatalogOverrides(EXTENDED_COLLECTIONS);
 
 export const CURRENCY_SYMBOLS: Record<CurrencyCode, string> = {
   EUR: '€',
@@ -145,18 +156,18 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [musks, setMusks] = useState<MuskFragrance[]>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEYS.MUSKS);
-      return saved ? (JSON.parse(saved) as MuskFragrance[]) : MUSK_COLLECTION;
+      return saved ? (JSON.parse(saved) as MuskFragrance[]) : BUILD_MUSKS;
     } catch {
-      return MUSK_COLLECTION;
+      return BUILD_MUSKS;
     }
   });
 
   const [collections, setCollections] = useState<CollectionItem[]>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEYS.COLLECTIONS);
-      return saved ? (JSON.parse(saved) as CollectionItem[]) : EXTENDED_COLLECTIONS;
+      return saved ? (JSON.parse(saved) as CollectionItem[]) : BUILD_COLLECTIONS;
     } catch {
-      return EXTENDED_COLLECTIONS;
+      return BUILD_COLLECTIONS;
     }
   });
 
@@ -666,8 +677,8 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const resetStoreDemoData = () => {
-    setMusks(MUSK_COLLECTION);
-    setCollections(EXTENDED_COLLECTIONS);
+    setMusks(BUILD_MUSKS);
+    setCollections(BUILD_COLLECTIONS);
     setOrders([]);
     setSettings(DEFAULT_SETTINGS);
     try {
