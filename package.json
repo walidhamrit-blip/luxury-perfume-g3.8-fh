@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "npm run catalog:generate && tsc --noEmit && vite build",
+    "catalog:generate": "node scripts/generate-catalog.mjs",
     "preview": "vite preview",
     "db:seed": "tsx db/seed.ts"
   },

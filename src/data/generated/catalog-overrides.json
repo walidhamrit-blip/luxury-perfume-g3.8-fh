@@ -1,0 +1,12 @@
+[
+  {
+    "id": "grenade",
+    "price": 135,
+    "stock": 24
+  },
+  {
+    "id": "power",
+    "price": 135,
+    "stock": 24
+  }
+]

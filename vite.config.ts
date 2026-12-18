@@ -22,7 +22,9 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
   const siteUrl = env.VITE_SITE_URL || process.env.VITE_SITE_URL || "https://la-dolce-maison.vercel.app";
 
+  const isGitHubPages = process.env.GITHUB_ACTIONS === "true";
   return {
+    base: isGitHubPages ? "/luxury-perfume-g3.8-fh/" : "/",
     plugins: [react(), tailwindcss(), absoluteSiteUrlPlugin(siteUrl)],
     server: {
       host: "0.0.0.0",
