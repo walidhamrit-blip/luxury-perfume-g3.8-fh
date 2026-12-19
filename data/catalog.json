@@ -1,6 +1,6 @@
 {
   "products": [
-    { "id": "grenade", "price": 135, "stock": 24 },
-    { "id": "power", "price": 135, "stock": 24 }
+    { "id": "grenade", "price": 250, "stock": 200 },
+    { "id": "power", "price": 199, "stock": 99 }
   ]
 }
