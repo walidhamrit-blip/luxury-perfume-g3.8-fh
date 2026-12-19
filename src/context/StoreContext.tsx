@@ -100,7 +100,8 @@ const STORAGE_KEYS = {
 
 const DEFAULT_SETTINGS: StoreSettings = {
   brandLatinName: 'LA DOLCE MAISON',
-  whatsappNumber: (import.meta.env.VITE_PUBLIC_WHATSAPP_NUMBER as string | undefined)?.trim() || '',
+  // Public contact number for the static GitHub Pages storefront; can be overridden at build time.
+  whatsappNumber: (import.meta.env.VITE_PUBLIC_WHATSAPP_NUMBER as string | undefined)?.trim() || '218913442640',
   currency: 'EUR',
   currencySymbol: '€',
   rates: {
@@ -188,6 +189,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         return {
           ...DEFAULT_SETTINGS,
           ...parsed,
+          whatsappNumber: parsed.whatsappNumber?.trim() || DEFAULT_SETTINGS.whatsappNumber,
           rates: {
             ...DEFAULT_SETTINGS.rates,
             ...(parsed.rates || {}),
