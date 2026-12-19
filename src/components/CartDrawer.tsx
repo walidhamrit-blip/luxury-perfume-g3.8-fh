@@ -44,6 +44,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const [isSendingWhatsApp, setIsSendingWhatsApp] = useState(false);
   const [orderConfirmed, setOrderConfirmed] = useState<string | null>(null);
   const drawerRef = useAccessibleModal(isOpen, onClose);
+  const isStaticPagesBuild = import.meta.env.BASE_URL !== '/';
 
   if (!isOpen) return null;
 
@@ -431,18 +432,20 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 <span className="text-gold-emboss text-lg">{formatPrice(totalBaseEur)}</span>
               </div>
 
-              <button
-                type="submit"
-                disabled={isCheckingOut}
-                className="w-full py-3.5 bg-gradient-to-r from-gold via-gold-light to-gold text-burgundy-950 font-cinzel text-xs font-bold uppercase tracking-[0.2em] rounded-full hover:scale-[1.01] transition-transform shadow-xl shadow-gold/25 flex items-center justify-center gap-2"
-              >
-                <ShoppingBag className="w-4 h-4" />
-                <span>
-                  {language === 'ar'
-                    ? 'تأكيد الطلب المباشر في المتجر'
-                    : 'Confirm Boutique Order'}
-                </span>
-              </button>
+              {!isStaticPagesBuild && (
+                <button
+                  type="submit"
+                  disabled={isCheckingOut}
+                  className="w-full py-3.5 bg-gradient-to-r from-gold via-gold-light to-gold text-burgundy-950 font-cinzel text-xs font-bold uppercase tracking-[0.2em] rounded-full hover:scale-[1.01] transition-transform shadow-xl shadow-gold/25 flex items-center justify-center gap-2"
+                >
+                  <ShoppingBag className="w-4 h-4" />
+                  <span>
+                    {language === 'ar'
+                      ? 'تأكيد الطلب المباشر في المتجر'
+                      : 'Confirm Boutique Order'}
+                  </span>
+                </button>
+              )}
 
               {whatsappCartHref ? (
                 <button
